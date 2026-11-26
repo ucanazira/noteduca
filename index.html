@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>noteduca — Platform Pembelajaran MySQL & RESTful API</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0c121e',
+              950: '#070b12',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+
+    /* Syntax Highlighting */
+    .tok-kw { color: #38bdf8; font-weight: 600; }
+    .tok-type { color: #fb923c; font-weight: 500; }
+    .tok-str { color: #34d399; }
+    .tok-num { color: #fbbf24; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-key { color: #93c5fd; }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 h-16 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
+    <div class="flex items-center justify-between h-full px-4 lg:px-6 max-w-[1600px] mx-auto">
+      <!-- Left: Drawer Toggle + Brand Logo -->
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" aria-label="Buka Menu Navigasi" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-600 dark:text-slate-300 transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <button onclick="goHome()" class="flex items-center gap-2.5 text-left group">
+          <!-- Custom Geometric Brand SVG Logo -->
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              <path d="M9 7h6" />
+              <path d="M9 11h4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold tracking-tight text-slate-900 dark:text-white text-lg">noteduca</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">ENGINEERING DOCS</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Sistem Basis Data &amp; Arsitektur API</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Center: Course Switcher Pills (Desktop) + Global Search -->
+      <div class="hidden xl:flex items-center gap-2 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+        <button onclick="goHome()" id="nav-top-home" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Beranda</button>
+        <button onclick="switchCourse('mysql', 0)" id="nav-top-mysql" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          <span>MySQL (13 Bab)</span>
+        </button>
+        <button onclick="switchCourse('rest', 0)" id="nav-top-rest" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span>RESTful API (12 Bab)</span>
+        </button>
+      </div>
+
+      <div class="hidden md:flex items-center flex-1 max-w-xs lg:max-w-sm mx-4">
+        <div class="relative w-full">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="global-search" type="text" placeholder="Cari topik lintas modul..." class="w-full pl-10 pr-14 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 text-slate-900 dark:text-slate-100 placeholder-slate-400 transition" />
+          <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">Ctrl K</kbd>
+        </div>
+      </div>
+
+      <!-- Right: Lab Playgrounds & Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <button onclick="openSqlSandbox()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">SQL Lab</span>
+        </button>
+
+        <button onclick="openRestSandbox()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">REST Lab</span>
+        </button>
+
+        <button id="theme-toggle" aria-label="Ganti Tema Terang atau Gelap" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout Shell -->
+  <div class="max-w-[1600px] mx-auto flex relative min-h-[calc(100vh-4rem)]">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-40 w-80 h-[calc(100vh-4rem)] bg-white dark:bg-slate-925 border-r border-slate-200 dark:border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      
+      <!-- Mobile Search -->
+      <div class="p-3 md:hidden border-b border-slate-200 dark:border-slate-800">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="mobile-search" type="text" placeholder="Cari materi..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-sky-500" />
+        </div>
+      </div>
+
+      <!-- Course Switcher Inside Sidebar -->
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800/80 space-y-2">
+        <button onclick="goHome()" id="side-home-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition">
+          <span class="flex items-center gap-2">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span>Beranda Kurikulum</span>
+          </span>
+          <span class="text-[10px] font-mono opacity-75">25 Bab</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <button onclick="switchCourse('mysql', 0)" id="side-course-mysql" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span>MySQL</span>
+          </button>
+          <button onclick="switchCourse('rest', 0)" id="side-course-rest" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            <span>REST API</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Course Progress Bar -->
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/40">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span id="sidebar-course-label" class="font-semibold text-slate-700 dark:text-slate-300">Progres Modul</span>
+          <span id="sidebar-progress-pct" class="font-mono font-bold text-sky-600 dark:text-sky-400">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span id="sidebar-completed-count">0 Selesai</span>
+          <button onclick="resetAllProgress()" class="hover:text-rose-500 underline transition">Reset Progres</button>
+        </div>
+      </div>
+
+      <!-- Chapter Navigation List -->
+      <nav id="chapter-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+
+      <!-- Footer Info inside Sidebar -->
+      <div class="p-3.5 border-t border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60">
+        <div class="font-semibold text-slate-700 dark:text-slate-300 mb-0.5">noteduca Knowledge Base</div>
+        <p>Referensi: Eko Kurniawan Khannedy (Programmer Zaman Now)</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="main-viewport" class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-6 lg:py-8 max-w-5xl mx-auto">
+      <!-- Rendered dynamically by JS (Home Overview or Active Chapter View) -->
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: INTERACTIVE SQL LAB SANDBOX                                  -->
+  <!-- ===================================================================== -->
+  <div id="sql-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-925">
+        <div class="flex items-center gap-3">
+          <div class="p-2 rounded-xl bg-sky-500/10 text-sky-500">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base">noteduca SQL Interactive Lab</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Mendukung SELECT, INSERT, UPDATE, DELETE, WHERE, ORDER BY, LIMIT, GROUP BY, dan JOIN</p>
+          </div>
+        </div>
+        <button onclick="closeSqlSandbox()" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="font-semibold text-slate-500 dark:text-slate-400 mr-1">Tabel:</span>
+            <button onclick="setSqlQuery('SELECT * FROM products;')" class="px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 font-mono hover:bg-sky-500/20 transition">products</button>
+            <button onclick="setSqlQuery('SELECT * FROM categories;')" class="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-mono hover:bg-purple-500/20 transition">categories</button>
+            <button onclick="setSqlQuery('SELECT * FROM customers;')" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono hover:bg-emerald-500/20 transition">customers</button>
+            <button onclick="setSqlQuery('SELECT * FROM orders;')" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-mono hover:bg-amber-500/20 transition">orders</button>
+          </div>
+          <button onclick="resetSqlDatabase()" class="text-xs text-rose-500 hover:underline font-medium">Reset Dataset Awal</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <button onclick="setSqlQuery(`SELECT id, name, price, quantity\nFROM products\nWHERE price >= 15000\nORDER BY price DESC\nLIMIT 4;`)" class="text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 bg-slate-50 dark:bg-slate-950/60 transition">
+            <div class="text-[11px] font-semibold text-sky-500">SELECT &amp; FILTER</div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 truncate">WHERE + ORDER BY + LIMIT</div>
+          </button>
+          <button onclick="setSqlQuery(`SELECT p.id, p.name, c.name AS kategori, p.price\nFROM products AS p\nINNER JOIN categories AS c ON p.id_category = c.id;`)" class="text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 bg-slate-50 dark:bg-slate-950/60 transition">
+            <div class="text-[11px] font-semibold text-purple-500">INNER JOIN</div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 truncate">Gabung products &amp; categories</div>
+          </button>
+          <button onclick="setSqlQuery(`INSERT INTO products (id, name, id_category, price, quantity)\nVALUES ('P0009', 'Mie Ayam Jamur', 'C0001', 18000, 50);`)" class="text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 bg-slate-50 dark:bg-slate-950/60 transition">
+            <div class="text-[11px] font-semibold text-emerald-500">INSERT DATA</div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 truncate">Tambah produk P0009</div>
+          </button>
+          <button onclick="setSqlQuery(`UPDATE products SET price = 22000 WHERE id = 'P0002';`)" class="text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 bg-slate-50 dark:bg-slate-950/60 transition">
+            <div class="text-[11px] font-semibold text-amber-500">UPDATE DATA</div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 truncate">Ubah harga P0002</div>
+          </button>
+        </div>
+
+        <div class="rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-950 overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs text-slate-400">
+            <span class="font-mono flex items-center gap-1.5">
+              <i data-lucide="terminal" class="w-3.5 h-3.5 text-sky-400"></i>
+              mysql&gt; query.sql
+            </span>
+            <button onclick="runSqlQuery()" class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span>Eksekusi</span>
+            </button>
+          </div>
+          <textarea id="sql-input" rows="4" class="w-full p-4 bg-slate-950 text-sky-100 font-mono text-sm focus:outline-none resize-y" spellcheck="false">SELECT id, name, price, quantity FROM products WHERE price >= 15000 ORDER BY price DESC;</textarea>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-4">
+          <div class="text-xs font-mono text-slate-400 mb-2" id="sql-status">Siap mengeksekusi query SQL...</div>
+          <div id="sql-table-wrapper" class="overflow-x-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: INTERACTIVE RESTFUL API PLAYGROUND                           -->
+  <!-- ===================================================================== -->
+  <div id="rest-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-925">
+        <div class="flex items-center gap-3">
+          <div class="p-2 rounded-xl bg-indigo-500/10 text-indigo-500">
+            <i data-lucide="globe" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base">noteduca RESTful API Client Playground</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Uji HTTP Methods, ETag Caching (304 Not Modified), API-Key Security, HATEOAS, &amp; Standard JSON Response</p>
+          </div>
+        </div>
+        <button onclick="closeRestSandbox()" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- Quick Presets -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-semibold text-slate-500 dark:text-slate-400">Endpoint Cepat:</span>
+          <button onclick="loadRestPreset('GET', '/v1/products', '', '')" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-mono">GET /v1/products</button>
+          <button onclick="loadRestPreset('GET', '/v1/products/P0001', '', '')" class="px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20 font-mono">GET /v1/products/P0001 (ETag)</button>
+          <button onclick="loadRestPreset('POST', '/v1/products', '', JSON.stringify({id: 'P0010', name: 'Bakso Urat', price: 18000}, null, 2))" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">POST /v1/products</button>
+          <button onclick="loadRestPreset('GET', '/v1/accounts/931313148', '', '')" class="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 font-mono">GET Account (HATEOAS)</button>
+          <button onclick="loadRestPreset('GET', '/v1/carts', '', '')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 font-mono">GET /v1/carts (Protected)</button>
+        </div>
+
+        <!-- Request Bar -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="rest-method" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold text-sky-500 focus:outline-none">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="PATCH">PATCH</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+          <input id="rest-url" type="text" value="/v1/products" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500" />
+          <button onclick="sendRestRequest()" class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Send Request</span>
+          </button>
+        </div>
+
+        <!-- Headers & Request Body -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">HTTP Request Headers</div>
+            <div class="space-y-2 text-xs font-mono">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">Accept:</span>
+                <input id="rest-header-accept" type="text" value="application/json" class="w-48 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-200" />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">API-Key:</span>
+                <input id="rest-header-apikey" type="text" placeholder="noteduca-secret-key" class="w-48 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-emerald-400" />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">If-None-Match:</span>
+                <input id="rest-header-etag" type="text" placeholder='e.g. "etag-p0001-v1"' class="w-48 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-amber-400" />
+              </div>
+            </div>
+            <div class="pt-1">
+              <button onclick="document.getElementById('rest-header-apikey').value='noteduca-secret-key'" class="text-[11px] text-indigo-400 hover:underline">Isi API-Key Valid Otomatis</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Request Body (JSON)</div>
+            <textarea id="rest-body" rows="4" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-xs text-slate-800 dark:text-slate-200 focus:outline-none" placeholder='{"name": "Produk Baru", "price": 15000}'></textarea>
+          </div>
+        </div>
+
+        <!-- HTTP Response Panel -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800 text-xs font-mono">
+            <span class="text-slate-400">HTTP Response</span>
+            <div id="rest-status-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-semibold">200 OK</div>
+          </div>
+          <div class="p-4 space-y-3">
+            <div id="rest-response-headers" class="text-[11px] font-mono text-slate-400 border-b border-slate-800/80 pb-2.5"></div>
+            <pre id="rest-response-body" class="text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-medium shadow-xl border border-slate-700 transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Berhasil disalin</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA KURIKULUM LENGKAP: MYSQL (13 BAB) & RESTFUL API (12 BAB)
+    // =========================================================================
+    const courses = {
+      mysql: {
+        id: 'mysql',
+        title: 'MySQL Database',
+        shortTitle: 'MySQL',
+        subtitle: 'Panduan komprehensif sistem basis data relasional mulai dari arsitektur DBMS, tipe data, manipulasi CRUD, index, relasi JOIN, hingga transaction & backup.',
+        badge: '280 Halaman Referensi',
+        accent: 'sky',
+        chapters: [
+          {
+            id: 'mysql-01',
+            num: '01',
+            pages: 'Hal. 1 - 11',
+            title: 'Pengenalan Sistem Basis Data & MySQL',
+            subtitle: 'Memahami konsep Database Management System (DBMS), model Relational Database, sejarah MySQL & MariaDB, serta alur kerja Client-Server.',
+            sections: [
+              {
+                heading: 'Apa itu Database Management System (DBMS)?',
+                content: 'DBMS adalah aplikasi server khusus untuk me-manage data secara terstruktur dan efisien. Tanpa DBMS, penyimpanan data seperti produk dan pelanggan menggunakan file datar (CSV/Excel) rentan duplikasi, lambat dicari, dan sulit diakses bersamaan.',
+                points: [
+                  'DBMS menerima instruksi standar SQL untuk menambah (Insert), mengubah (Update), menghapus (Delete), dan mengambil data (Select).',
+                  'Relational Database menyimpan data dalam format tabular (tabel berisi baris dan kolom) sehingga sangat intuitif dan mendukung relasi kuat antar tabel.'
+                ]
+              },
+              {
+                heading: 'Sejarah MySQL, MariaDB & Edisi Lisensi',
+                content: 'MySQL diciptakan tahun 1995 oleh David Axmark dan Michael Widenius. Setelah Sun Microsystems mengakuisisi MySQL (2008) dan Oracle mengakuisisi Sun (2009), pendiri asli MySQL membuat fork bernama MariaDB agar tetap terbuka.',
+                table: {
+                  headers: ['Aspek', 'MySQL Community Edition', 'MySQL Enterprise Edition'],
+                  rows: [
+                    ['Lisensi', 'OpenSource & Gratis', 'Komersial / Berbayar'],
+                    ['Fitur Inti', 'Lengkap untuk produksi standar', 'Tambahan audit, enkripsi & monitoring enterprise'],
+                    ['Dukungan', 'Komunitas (Mandiri)', 'Dukungan resmi 24/7 dari Oracle']
+                  ]
+                }
+              },
+              {
+                heading: 'Alur Kerja Client - DBMS - Database File',
+                content: 'Aplikasi tidak pernah membaca/menulis file database secara langsung karena file dioptimasi dalam format biner kompleks oleh DBMS.',
+                code: `-- Client mengirim perintah SQL ke DBMS Server\nSELECT id, name, price FROM products WHERE quantity > 0;`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Mengapa aplikasi tidak membaca atau mengedit file database secara langsung di harddisk?',
+                options: [
+                  'Karena file database disimpan dalam format biner kompleks yang dioptimasi khusus oleh DBMS Server',
+                  'Karena file database hanya tersimpan di browser',
+                  'Karena MySQL tidak menggunakan penyimpanan disk',
+                  'Karena file database selalu terhapus setiap detik'
+                ],
+                answer: 0,
+                explanation: 'DBMS mengelola dan mengoptimasi penyimpanan file fisik; Client berkomunikasi melalui protokol/SQL ke DBMS Server.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-02',
+            num: '02',
+            pages: 'Hal. 12 - 23',
+            title: 'Instalasi & Database Client',
+            subtitle: 'Opsi instalasi MySQL Server (Installer resmi, XAMPP, Homebrew macOS) serta pilihan Database Client (CLI Terminal, MySQL Workbench, JetBrains DataGrip).',
+            sections: [
+              {
+                heading: 'Metode Instalasi MySQL Server',
+                content: 'MySQL berjalan sebagai background service di port default 3306. Pastikan tidak terjadi bentrok port jika sebelumnya sudah menginstal paket bundle seperti XAMPP.',
+                code: `# Instalasi di macOS menggunakan Homebrew\nbrew install mysql\nbrew services start mysql\n\n# Koneksi menggunakan MySQL Client berbasis Terminal\nmysql -u root -p`
+              },
+              {
+                heading: 'Pilihan Database Client',
+                content: 'Untuk berinteraksi dengan MySQL Server, kita dapat memilih client sesuai kebutuhan:',
+                points: [
+                  'MySQL Client (CLI): Bawaan instalasi MySQL, ringan, dan wajib dikuasai untuk administrasi server.',
+                  'MySQL Workbench: Aplikasi GUI resmi dari Oracle untuk desain ERD dan eksekusi query.',
+                  'JetBrains DataGrip / DBeaver / TablePlus: Client GUI modern lintas database dengan fitur auto-complete canggih.'
+                ]
+              }
+            ],
+            quiz: [
+              {
+                q: 'Berapakah nomor port jaringan default yang digunakan oleh MySQL Server?',
+                options: ['8080', '5432', '3306', '27017'],
+                answer: 2,
+                explanation: 'MySQL Server secara default berjalan pada port TCP 3306.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-03',
+            num: '03',
+            pages: 'Hal. 24 - 30',
+            title: 'Manajemen Database',
+            subtitle: 'Konsep database sebagai wadah kumpulan tabel serta perintah dasar DDL untuk melihat, membuat, memilih, dan menghapus database.',
+            sections: [
+              {
+                heading: 'Perintah Pengelolaan Database',
+                content: 'Jika tabel diibaratkan sebagai file, maka database adalah foldernya. Umumnya satu aplikasi memiliki satu database khusus.',
+                code: `-- Melihat semua database yang tersedia\nSHOW DATABASES;\n\n-- Membuat database baru\nCREATE DATABASE belajar_mysql;\n\n-- Memilih database aktif sebelum mengelola tabel\nUSE belajar_mysql;\n\n-- Menghapus database secara permanen\nDROP DATABASE belajar_mysql;`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Perintah SQL apa yang digunakan untuk mengaktifkan database sebelum membuat tabel di dalamnya?',
+                options: ['SHOW DATABASES;', 'USE nama_database;', 'OPEN nama_database;', 'SELECT DATABASE;'],
+                answer: 1,
+                explanation: 'Perintah USE nama_database; memilih database aktif tempat tabel akan dibuat atau di-query.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-04',
+            num: '04',
+            pages: 'Hal. 31 - 52',
+            title: 'Tipe Data Lengkap MySQL',
+            subtitle: 'Optimasi penyimpanan dengan pemilihan tipe data tepat: Number (Integer, Floating Point, DECIMAL, ZEROFILL), String (CHAR, VARCHAR, TEXT, ENUM), Date/Time, Boolean, dan JSON.',
+            sections: [
+              {
+                heading: '1. Tipe Data Number (Integer, Floating Point & DECIMAL)',
+                content: 'Gunakan atribut UNSIGNED untuk kolom yang tidak pernah bernilai negatif (seperti harga dan stok) agar kapasitas nilai positifnya berlipat ganda.',
+                table: {
+                  headers: ['Tipe Data', 'Ukuran', 'Min (Signed)', 'Max (Signed)', 'Max (Unsigned)'],
+                  rows: [
+                    ['TINYINT', '1 Byte', '-128', '127', '255'],
+                    ['SMALLINT', '2 Bytes', '-32,768', '32,767', '65,535'],
+                    ['MEDIUMINT', '3 Bytes', '-8,388,608', '8,388,607', '16,777,215'],
+                    ['INT', '4 Bytes', '-2,147,483,648', '2,147,483,647', '4,294,967,295'],
+                    ['BIGINT', '8 Bytes', '-9.22 x 10^18', '9.22 x 10^18', '1.84 x 10^19']
+                  ]
+                },
+                points: [
+                  'Floating Point: FLOAT (4 bytes) dan DOUBLE (8 bytes).',
+                  'DECIMAL(M, D): Angka pecahan presisi tetap (contoh DECIMAL(5,2) menampung -999.99 hingga 999.99).',
+                  'ZEROFILL: Menambah angka 0 di depan saat ditampilkan (contoh INT(3) ZEROFILL menampilkan 7 sebagai 007).'
+                ]
+              },
+              {
+                heading: '2. Tipe Data String (CHAR, VARCHAR, TEXT, ENUM)',
+                content: 'CHAR mengalokasikan ruang tetap (fixed-length), sedangkan VARCHAR mengalokasikan ruang dinamis sesuai panjang teks ditambah 1-2 byte prefix panjang.',
+                table: {
+                  headers: ['Tipe String', 'Kapasitas Maksimum', 'Keterangan'],
+                  rows: [
+                    ['CHAR(N)', '255 karakter', 'Fixed-length, ideal untuk kode tetap (misal ID 5 karakter)'],
+                    ['VARCHAR(N)', '65,535 karakter', 'Variable-length, hemat memori untuk nama/email'],
+                    ['TINYTEXT / TEXT', '255 B / 64 KB', 'Teks pendek hingga paragraf deskripsi'],
+                    ['MEDIUMTEXT / LONGTEXT', '16 MB / 4 GB', 'Artikel panjang hingga dokumen besar'],
+                    ['ENUM(\'A\', \'B\')', 'Daftar opsi tetap', 'Membatasi nilai hanya pada pilihan yang ditentukan']
+                  ]
+                }
+              },
+              {
+                heading: '3. Date/Time, Boolean & Tipe Khusus',
+                content: 'Gunakan tipe data waktu bawaan agar dapat diolah menggunakan fungsi tanggal MySQL.',
+                points: [
+                  'DATE (YYYY-MM-DD), DATETIME (YYYY-MM-DD HH:MM:SS), TIMESTAMP (dipengaruhi zona waktu), TIME (HH:MM:SS), YEAR (YYYY).',
+                  'BOOLEAN: Disimpan sebagai TINYINT(1) dengan alias TRUE (1) dan FALSE (0).',
+                  'Tipe lainnya: BLOB (biner), JSON, SPATIAL (koordinat GIS), dan SET.'
+                ]
+              }
+            ],
+            simType: 'char-varchar',
+            quiz: [
+              {
+                q: 'Tipe data manakah yang paling tepat untuk menyimpan data harga produk agar hemat memori dan tidak pernah negatif?',
+                options: ['INT UNSIGNED', 'TINYINT SIGNED', 'VARCHAR(20)', 'FLOAT'],
+                answer: 0,
+                explanation: 'INT UNSIGNED menampung bilangan bulat positif dari 0 hingga 4,29 miliar dengan ukuran hanya 4 bytes.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-05',
+            num: '05',
+            pages: 'Hal. 53 - 64',
+            title: 'Struktur Tabel & Storage Engine',
+            subtitle: 'Memahami keunggulan InnoDB, membuat tabel, inspeksi kolom dengan DESCRIBE, modifikasi dengan ALTER TABLE, pengaturan NULL/DEFAULT, hingga TRUNCATE dan DROP.',
+            sections: [
+              {
+                heading: 'Storage Engine InnoDB & Pembuatan Tabel',
+                content: 'Gunakan SHOW ENGINES; untuk melihat engine yang didukung. InnoDB wajib dipilih untuk aplikasi modern karena mendukung Transaction, Row-Level Locking, dan Foreign Key.',
+                code: `SHOW ENGINES;\n\nCREATE TABLE barang (\n  kode INT NOT NULL,\n  nama VARCHAR(100) NOT NULL,\n  harga INT UNSIGNED NOT NULL DEFAULT 0,\n  jumlah INT UNSIGNED NOT NULL DEFAULT 0,\n  waktu_dibuat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n) ENGINE = InnoDB;`
+              },
+              {
+                heading: 'Inspeksi & Alter Table',
+                content: 'Struktur tabel dapat dilihat dan diubah kapan saja menggunakan perintah DDL berikut:',
+                code: `SHOW TABLES;\nDESCRIBE barang;\nSHOW CREATE TABLE barang;\n\nALTER TABLE barang\n  ADD COLUMN deskripsi TEXT,\n  DROP COLUMN waktu_dibuat,\n  RENAME COLUMN nama TO nama_barang,\n  MODIFY nama_barang VARCHAR(150) AFTER kode;\n\n-- Mengosongkan seluruh isi tabel (membuat ulang tabel kosong)\nTRUNCATE barang;\n\n-- Menghapus tabel secara permanen\nDROP TABLE barang;`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Apa perbedaan utama antara TRUNCATE nama_tabel dan DROP TABLE nama_tabel?',
+                options: [
+                  'TRUNCATE menghapus seluruh baris data dan mempertahankan struktur tabel, sedangkan DROP TABLE menghapus tabel beserta strukturnya',
+                  'TRUNCATE hanya menghapus 1 baris terakhir',
+                  'DROP TABLE hanya menghapus kolom indeks',
+                  'Tidak ada perbedaan'
+                ],
+                answer: 0,
+                explanation: 'TRUNCATE mengosongkan tabel dengan membuat ulang struktur tabel kosong, sedangkan DROP TABLE menghapus objek tabel seutuhnya.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-06',
+            num: '06',
+            pages: 'Hal. 65 - 93',
+            title: 'Operasi Dasar CRUD & Primary Key',
+            subtitle: 'Mengelola baris data dengan INSERT (single & batch), SELECT, menetapkan identitas unik Primary Key, memperbarui dengan UPDATE, menghapus dengan DELETE, serta Alias.',
+            sections: [
+              {
+                heading: 'Primary Key & Insert Data',
+                content: 'Primary Key menjamin setiap baris memiliki identitas unik dan tidak boleh NULL. Gunakan 1 kolom sebagai Primary Key kecuali pada tabel relasi Many-to-Many.',
+                code: `CREATE TABLE products (\n  id VARCHAR(10) NOT NULL,\n  name VARCHAR(100) NOT NULL,\n  category ENUM('Makanan', 'Minuman', 'Lain-Lain'),\n  description TEXT,\n  price INT UNSIGNED NOT NULL,\n  quantity INT UNSIGNED NOT NULL DEFAULT 0,\n  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  PRIMARY KEY (id)\n) ENGINE = InnoDB;\n\nINSERT INTO products (id, name, price, quantity)\nVALUES ('P0001', 'Mie Ayam Original', 15000, 100),\n       ('P0002', 'Mie Ayam Bakso Tahu', 20000, 100);`
+              },
+              {
+                heading: 'SELECT, UPDATE, DELETE & Alias',
+                content: 'Selalu sertakan klausa WHERE pada UPDATE dan DELETE agar tidak memengaruhi seluruh baris data dalam tabel.',
+                code: `SELECT p.id AS 'Kode', p.name AS 'Nama Produk', p.price AS 'Harga'\nFROM products AS p;\n\nUPDATE products\nSET category = 'Makanan', price = price + 2000\nWHERE id = 'P0001';\n\nDELETE FROM products WHERE id = 'P0009';`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Mengapa klausa WHERE sangat krusial saat mengeksekusi perintah UPDATE atau DELETE?',
+                options: [
+                  'Karena tanpa WHERE, seluruh baris data di dalam tabel akan ikut terubah atau terhapus',
+                  'Karena perintah UPDATE akan menghasilkan error sintaks tanpa WHERE',
+                  'Karena WHERE mempercepat koneksi internet',
+                  'Karena WHERE otomatis membuat backup database'
+                ],
+                answer: 0,
+                explanation: 'Tanpa filter WHERE, MySQL akan mengeksekusi UPDATE atau DELETE pada setiap baris yang ada di tabel.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-07',
+            num: '07',
+            pages: 'Hal. 94 - 122',
+            title: 'Filtering, Sorting & Pagination',
+            subtitle: 'Menguasai operator perbandingan, logika AND/OR dan prioritas kurung, pencarian LIKE, pengecekan IS NULL, rentang BETWEEN, IN, ORDER BY, LIMIT/OFFSET, dan DISTINCT.',
+            sections: [
+              {
+                heading: 'WHERE Operators (AND, OR, LIKE, IS NULL, BETWEEN, IN)',
+                content: 'Gunakan tanda kurung () untuk memastikan prioritas evaluasi logika AND dan OR sesuai kebutuhan bisnis.',
+                code: `-- Prioritas kurung pada logika AND / OR\nSELECT * FROM products\nWHERE (category = 'Makanan' OR quantity > 500) AND price > 15000;\n\n-- Pencarian pola string, NULL, rentang & himpunan\nSELECT * FROM products WHERE name LIKE '%mie%';\nSELECT * FROM products WHERE description IS NULL;\nSELECT * FROM products WHERE price BETWEEN 10000 AND 20000;\nSELECT * FROM products WHERE category IN ('Makanan', 'Minuman');`
+              },
+              {
+                heading: 'ORDER BY, LIMIT (Paging) & DISTINCT',
+                content: 'Kombinasi ORDER BY dan LIMIT sangat penting untuk performa aplikasi dan implementasi fitur halaman (pagination).',
+                code: `-- Urutkan harga termurah, lalu ambil halaman ke-2 (skip 2, ambil 2)\nSELECT * FROM products\nORDER BY price ASC, id DESC\nLIMIT 2, 2;\n\n-- Mengambil daftar kategori unik tanpa duplikat\nSELECT DISTINCT category FROM products;`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Bagaimana sintaks yang benar untuk memeriksa apakah kolom description belum diisi (kosong)?',
+                options: ['WHERE description = NULL', 'WHERE description IS NULL', 'WHERE description == NULL', 'WHERE description LIKE NULL'],
+                answer: 1,
+                explanation: 'Nilai NULL dalam SQL harus diperiksa menggunakan operator IS NULL atau IS NOT NULL.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-08',
+            num: '08',
+            pages: 'Hal. 123 - 152',
+            title: 'Fungsi Bawaan & Agregasi Data',
+            subtitle: 'Memanfaatkan fungsi aritmatika, String, Date/Time, Flow Control (CASE, IF, IFNULL), Auto Increment, serta Aggregate Function (COUNT, AVG, MAX, MIN, SUM), GROUP BY, dan HAVING.',
+            sections: [
+              {
+                heading: 'Auto Increment, String, Date & Flow Control',
+                content: 'MySQL menyediakan ratusan fungsi bawaan untuk mengolah data langsung di query.',
+                code: `-- Auto Increment & melihat ID terakhir\nINSERT INTO admin (first_name, last_name) VALUES ('Eko', 'Khannedy');\nSELECT LAST_INSERT_ID();\n\n-- Flow Control IF, CASE, dan IFNULL\nSELECT id, name,\n  CASE category\n    WHEN 'Makanan' THEN 'Enak'\n    WHEN 'Minuman' THEN 'Segar'\n    ELSE 'Lainnya'\n  END AS kategori_label,\n  IF(price <= 15000, 'Murah', 'Mahal') AS status_harga,\n  IFNULL(description, 'Belum ada deskripsi') AS deskripsi\nFROM products;`
+              },
+              {
+                heading: 'Aggregate Function, GROUP BY & HAVING',
+                content: 'Gunakan GROUP BY untuk mengelompokkan perhitungan agregasi, dan gunakan HAVING (bukan WHERE) untuk memfilter hasil fungsi agregasi.',
+                code: `SELECT category,\n       COUNT(id) AS total_produk,\n       AVG(price) AS rata_rata_harga,\n       MAX(price) AS termahal\nFROM products\nGROUP BY category\nHAVING total_produk > 1;`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Klausa manakah yang digunakan untuk memfilter hasil fungsi agregasi seperti COUNT(id) > 1 setelah GROUP BY?',
+                options: ['WHERE', 'HAVING', 'ORDER BY', 'DISTINCT'],
+                answer: 1,
+                explanation: 'Klausa HAVING dirancang khusus untuk memfilter hasil pengelompokan dan fungsi agregasi.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-09',
+            num: '09',
+            pages: 'Hal. 153 - 176',
+            title: 'Constraint, Index & Full-Text Search',
+            subtitle: 'Validasi integritas data dengan UNIQUE dan CHECK Constraint, mempercepat query dengan B-Tree Index, serta optimasi pencarian teks menggunakan Full-Text Search.',
+            sections: [
+              {
+                heading: 'Unique & Check Constraint',
+                content: 'Constraint menjaga agar data tidak valid atau duplikat ditolak langsung oleh MySQL.',
+                code: `CREATE TABLE customers (\n  id INT NOT NULL AUTO_INCREMENT,\n  email VARCHAR(100) NOT NULL,\n  PRIMARY KEY (id),\n  UNIQUE KEY email_unique (email)\n) ENGINE = InnoDB;\n\nALTER TABLE products ADD CONSTRAINT price_check CHECK (price >= 1000);`
+              },
+              {
+                heading: 'B-Tree Index & Full-Text Search',
+                content: 'Index mempercepat operasi SELECT dan ORDER BY menggunakan struktur B-Tree, namun sedikit memperlambat INSERT/UPDATE/DELETE. Untuk pencarian kata pada teks panjang, gunakan FULLTEXT Index menggantikan LIKE \'%kata%\'.',
+                code: `ALTER TABLE products ADD FULLTEXT product_search (name, description);\n\n-- Natural Language Mode\nSELECT * FROM products\nWHERE MATCH(name, description) AGAINST('ayam' IN NATURAL LANGUAGE MODE);\n\n-- Boolean Mode (+ wajib ada, - dilarang ada)\nSELECT * FROM products\nWHERE MATCH(name, description) AGAINST('+mie -bakso' IN BOOLEAN MODE);`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Apa trade-off utama saat menambahkan banyak Index pada sebuah tabel?',
+                options: [
+                  'Query SELECT menjadi sangat lambat',
+                  'Operasi INSERT, UPDATE, dan DELETE menjadi sedikit lebih lambat karena struktur B-Tree ikut diperbarui',
+                  'Data tabel menjadi tidak bisa di-backup',
+                  'Foreign Key menjadi tidak berfungsi'
+                ],
+                answer: 1,
+                explanation: 'Setiap perubahan data memaksa MySQL memperbarui struktur B-Tree pada setiap index yang terdaftar di tabel.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-10',
+            num: '10',
+            pages: 'Hal. 177 - 228',
+            title: 'Relasi Tabel & Jenis JOIN',
+            subtitle: 'Konfigurasi Foreign Key (RESTRICT, CASCADE, NO ACTION, SET NULL), desain relasi One-to-One, One-to-Many, Many-to-Many, serta visualisasi INNER, LEFT, RIGHT, dan CROSS JOIN.',
+            sections: [
+              {
+                heading: 'Foreign Key & Kardinalitas Relasi (1:1, 1:N, N:M)',
+                content: 'Foreign Key memastikan referensi antar tabel selalu valid.',
+                table: {
+                  headers: ['Relasi', 'Studi Kasus', 'Implementasi Skema'],
+                  rows: [
+                    ['One-to-One (1:1)', 'customers & wallet', 'Foreign Key id_customer di tabel wallet diberi UNIQUE KEY'],
+                    ['One-to-Many (1:N)', 'categories & products', 'Foreign Key id_category di tabel products tanpa UNIQUE KEY'],
+                    ['Many-to-Many (N:M)', 'products & orders', 'Tabel jembatan orders_detail dengan Composite PK (id_product, id_order)']
+                  ]
+                }
+              },
+              {
+                heading: 'Sintaks INNER, LEFT, RIGHT & CROSS JOIN',
+                content: 'Sebaiknya batasi JOIN maksimal 5 tabel dalam satu query untuk menjaga performa.',
+                code: `-- INNER JOIN (hanya data yang berelasi di kedua tabel)\nSELECT p.id, p.name, c.name AS category_name\nFROM products AS p\nINNER JOIN categories AS c ON (p.id_category = c.id);\n\n-- LEFT JOIN (semua data tabel kiri diambil, yang tak berelasi NULL)\nSELECT c.id, c.name, p.name AS product_name\nFROM categories AS c\nLEFT JOIN products AS p ON (p.id_category = c.id);`
+              }
+            ],
+            simType: 'venn-join',
+            quiz: [
+              {
+                q: 'Bagaimana cara membuat relasi One-to-One antara tabel customers dan wallet di MySQL?',
+                options: [
+                  'Menambahkan UNIQUE KEY pada kolom Foreign Key id_customer di tabel wallet',
+                  'Menghapus Primary Key pada tabel customers',
+                  'Menggunakan CROSS JOIN saat membuat tabel',
+                  'Menjadikan kolom saldo sebagai Primary Key'
+                ],
+                answer: 0,
+                explanation: 'Menambahkan UNIQUE KEY pada kolom Foreign Key memastikan satu customer maksimal hanya memiliki satu baris wallet.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-11',
+            num: '11',
+            pages: 'Hal. 229 - 248',
+            title: 'Subquery & Set Operator',
+            subtitle: 'Menyisipkan query SELECT di dalam klausa WHERE dan FROM, serta menggabungkan hasil query dengan UNION, UNION ALL, INTERSECT, dan MINUS.',
+            sections: [
+              {
+                heading: 'Subquery di Klausa WHERE & FROM',
+                content: 'Subquery berguna untuk membandingkan nilai terhadap hasil agregasi dinamis.',
+                code: `-- Subquery di WHERE\nSELECT * FROM products\nWHERE price > (SELECT AVG(price) FROM products);\n\n-- Subquery di FROM\nSELECT MAX(price) FROM (\n  SELECT price FROM categories\n  INNER JOIN products ON (products.id_category = categories.id)\n) AS cp;`
+              },
+              {
+                heading: 'Set Operator (UNION, UNION ALL, INTERSECT, MINUS)',
+                content: 'Karena MySQL tidak memiliki kata kunci bawaan INTERSECT dan MINUS, keduanya disimulasikan memakai INNER JOIN dan LEFT JOIN ... IS NULL.',
+                code: `-- UNION (menghapus duplikat) vs UNION ALL (semua baris)\nSELECT DISTINCT email FROM customers\nUNION\nSELECT DISTINCT email FROM guestbooks;\n\n-- Simulasi MINUS: Email yang ada di customers tapi TIDAK di guestbooks\nSELECT DISTINCT customers.email FROM customers\nLEFT JOIN guestbooks ON (guestbooks.email = customers.email)\nWHERE guestbooks.email IS NULL;`
+              }
+            ],
+            simType: 'venn-set',
+            quiz: [
+              {
+                q: 'Apa perbedaan antara operator UNION dan UNION ALL?',
+                options: [
+                  'UNION menghapus baris duplikat dari hasil gabungan, sedangkan UNION ALL mempertahankan semua baris termasuk duplikat',
+                  'UNION ALL hanya mengambil irisan data',
+                  'UNION hanya bekerja pada kolom angka',
+                  'UNION ALL menghapus seluruh tabel'
+                ],
+                answer: 0,
+                explanation: 'UNION melakukan proses DISTINCT secara otomatis pada hasil gabungan, sedangkan UNION ALL langsung menggabungkan semua baris.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-12',
+            num: '12',
+            pages: 'Hal. 249 - 266',
+            title: 'Transaction & Concurrency Locking',
+            subtitle: 'Menjamin konsistensi atomik dengan START TRANSACTION, COMMIT, dan ROLLBACK, serta mencegah Race Condition dan Deadlock dengan Record, Table, dan Instance Locking.',
+            sections: [
+              {
+                heading: 'Database Transaction (COMMIT & ROLLBACK)',
+                content: 'Transaction memastikan serangkaian perintah DML berhasil seluruhnya atau dibatalkan seluruhnya. Perintah DDL tidak bisa di-rollback.',
+                code: `START TRANSACTION;\n\nINSERT INTO orders (total) VALUES (35000);\nUPDATE products SET quantity = quantity - 1 WHERE id = 'P0001';\n\nCOMMIT;   -- Simpan permanen\n-- ROLLBACK; -- Batalkan seluruh perubahan dalam transaksi`
+              },
+              {
+                heading: 'Record Lock, Deadlock & Table/Instance Lock',
+                content: 'Gunakan SELECT ... FOR UPDATE di dalam transaksi untuk mengunci baris secara eksplisit sebelum melakukan update agar terhindar dari Race Condition.',
+                code: `START TRANSACTION;\nSELECT * FROM products WHERE id = 'P0001' FOR UPDATE;\nUPDATE products SET quantity = quantity - 1 WHERE id = 'P0001';\nCOMMIT;\n\n-- Table & Instance Locking\nLOCK TABLES products WRITE;\nUNLOCK TABLES;\nLOCK INSTANCE FOR BACKUP;`
+              }
+            ],
+            simType: 'tx-sim',
+            quiz: [
+              {
+                q: 'Perintah manakah yang TIDAK dapat dibatalkan dengan ROLLBACK?',
+                options: ['INSERT', 'UPDATE', 'DELETE', 'ALTER TABLE / DROP TABLE (DDL)'],
+                answer: 3,
+                explanation: 'Perintah DDL melakukan auto-commit sehingga tidak dapat di-rollback dalam transaksi.'
+              }
+            ]
+          },
+          {
+            id: 'mysql-13',
+            num: '13',
+            pages: 'Hal. 267 - 280',
+            title: 'User Management & Backup/Restore',
+            subtitle: 'Mengamankan akses database dengan user non-root (CREATE USER, GRANT, REVOKE, SET PASSWORD) serta prosedur Backup dan Restore menggunakan mysqldump.',
+            sections: [
+              {
+                heading: 'Hak Akses User (Principle of Least Privilege)',
+                content: 'Jangan menggunakan user root untuk aplikasi produksi. Berikan hak akses spesifik sesuai kebutuhan aplikasi.',
+                code: `CREATE USER 'noteduca_app'@'localhost';\nGRANT SELECT, INSERT, UPDATE, DELETE ON belajar_mysql.* TO 'noteduca_app'@'localhost';\nSET PASSWORD FOR 'noteduca_app'@'localhost' = 'PasswordKuat123!';\nSHOW GRANTS FOR 'noteduca_app'@'localhost';\nREVOKE DELETE ON belajar_mysql.* FROM 'noteduca_app'@'localhost';`
+              },
+              {
+                heading: 'Backup & Restore Database',
+                content: 'Gunakan utilitas CLI mysqldump untuk mengekspor struktur dan isi database menjadi file SQL.',
+                code: `# Backup database via terminal\nmysqldump belajar_mysql --user root --password --result-file=backup_db.sql\n\n# Restore database via MySQL Client\nSOURCE /path/to/backup_db.sql;`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Perintah SQL apa yang digunakan untuk mencabut hak akses tertentu dari seorang user MySQL?',
+                options: ['REMOVE GRANT', 'REVOKE', 'DROP PRIVILEGE', 'DENY ACCESS'],
+                answer: 1,
+                explanation: 'Perintah REVOKE digunakan untuk mencabut hak akses (privileges) yang sebelumnya diberikan melalui GRANT.'
+              }
+            ]
+          }
+        ]
+      },
+
+      // =======================================================================
+      // MODUL 2: RESTFUL API (12 BAB LENGKAP - 121 HALAMAN)
+      // =======================================================================
+      rest: {
+        id: 'rest',
+        title: 'RESTful API Architecture',
+        shortTitle: 'REST API',
+        subtitle: 'Panduan lengkap merancang, mengamankan, mendokumentasikan, dan memelihara RESTful API standar industri berdasarkan prinsip arsitektur Roy Fielding.',
+        badge: '121 Halaman Referensi',
+        accent: 'indigo',
+        chapters: [
+          {
+            id: 'rest-01',
+            num: '01',
+            pages: 'Hal. 1 - 16',
+            title: 'Integrasi Aplikasi',
+            subtitle: 'Memahami kebutuhan integrasi antar sistem (logistik, payment gateway, mobile app) serta 4 mekanisme utama integrasi aplikasi.',
+            sections: [
+              {
+                heading: 'Mengapa Aplikasi Perlu Terintegrasi?',
+                content: 'Dalam pengembangan perangkat lunak modern, aplikasi jarang berdiri sendiri. Toko online terintegrasi dengan sistem logistik untuk pengiriman barang, platform edukasi terhubung ke payment gateway, dan aplikasi mobile berkomunikasi dengan server backend.',
+                table: {
+                  headers: ['Metode Integrasi', 'Mekanisme Kerja', 'Sifat Komunikasi', 'Kelebihan & Kekurangan'],
+                  rows: [
+                    ['File Sharing', 'Berbagi file (CSV, Excel, JSON, Text) di folder/server', 'Batch / Tidak Real-time', 'Sangat mudah, cocok untuk sistem terpisah, namun lambat'],
+                    ['Database Sharing', 'Aplikasi membaca/menulis ke database yang sama', 'Langsung (Shared DB)', 'Cepat jika satu jaringan, namun membocorkan skema internal'],
+                    ['Remote Procedure Invocation (RPI)', 'Menyediakan API yang dipanggil langsung oleh client', 'Synchronous (Real-time)', 'Standar industri modern, mengenkapsulasi logic internal'],
+                    ['Messaging', 'Mengirim pesan melalui Message Broker / Message Bus', 'Asynchronous', 'Tangguh dan decoupled, namun tidak selalu instan']
+                  ]
+                }
+              }
+            ],
+            simType: 'integration-diagram',
+            quiz: [
+              {
+                q: 'Apa perbedaan mendasar antara Remote Procedure Invocation (RPI) dan Messaging?',
+                options: [
+                  'RPI bersifat Synchronous (real-time), sedangkan Messaging bersifat Asynchronous melalui Message Broker',
+                  'Messaging hanya menggunakan file Excel',
+                  'RPI tidak memerlukan jaringan',
+                  'Messaging tidak bisa digunakan untuk integrasi aplikasi'
+                ],
+                answer: 0,
+                explanation: 'RPI (seperti RESTful API) memproses permintaan secara langsung (Synchronous), sedangkan Messaging menggunakan perantara Message Bus secara Asynchronous.'
+              }
+            ]
+          },
+          {
+            id: 'rest-02',
+            num: '02',
+            pages: 'Hal. 17 - 25',
+            title: 'Pengenalan API & RESTful API',
+            subtitle: 'Definisi Application Programming Interface, ragam implementasi API di industri, serta sejarah kelahiran REST oleh Roy Fielding pada tahun 2000.',
+            sections: [
+              {
+                heading: 'Apa itu Application Programming Interface (API)?',
+                content: 'API adalah antarmuka perantara yang berisi kumpulan prosedur, fungsi, atau protokol agar satu pihak (perangkat lunak maupun perangkat keras) dapat berkomunikasi dengan pihak lain tanpa harus mengetahui detail implementasi internalnya.',
+                points: [
+                  'Contoh implementasi API: Driver Perangkat Keras, SOAP, CORBA, RESTful API, Apache Thrift, Protocol Buffer, dan gRPC.',
+                  'Istilah API saat ini lebih populer digunakan untuk menyebut mekanisme Remote Procedure Invocation.'
+                ]
+              },
+              {
+                heading: 'Kelahiran RESTful API (Roy Fielding, 2000)',
+                content: 'REST (REpresentational State Transfer) diperkenalkan oleh Roy Fielding dalam disertasinya tahun 2000. RESTful API mengimplementasikan arsitektur REST di atas protokol HTTP.',
+                points: [
+                  'Jauh lebih ringan dan sederhana dibandingkan protokol pendahulunya seperti SOAP (XML).',
+                  'Dapat dikonsumsi dengan mudah oleh berbagai platform client: Web Browser, Aplikasi Mobile (Android/iOS), maupun Desktop.'
+                ]
+              }
+            ],
+            quiz: [
+              {
+                q: 'Siapakah ilmuwan komputer yang memperkenalkan arsitektur REST dalam disertasinya pada tahun 2000?',
+                options: ['Tim Berners-Lee', 'Roy Fielding', 'Michael Widenius', 'Leonard Richardson'],
+                answer: 1,
+                explanation: 'Roy Fielding memperkenalkan REST (REpresentational State Transfer) dalam disertasi doktoralnya pada tahun 2000.'
+              }
+            ]
+          },
+          {
+            id: 'rest-03',
+            num: '03',
+            pages: 'Hal. 26 - 40',
+            title: '6 Architectural Constraints REST',
+            subtitle: 'Membedah 6 prinsip desain utama agar layanan web memenuhi kaidah truly RESTful API: Client-Server, Stateless, Cacheable, Uniform Interface, Layered System, dan Code on Demand.',
+            sections: [
+              {
+                heading: '6 Prinsip Desain RESTful Architecture',
+                content: 'Roy Fielding menetapkan 6 batasan arsitektur (architectural constraints) sebagai pedoman membangun web service yang skalabel dan terstandarisasi:',
+                table: {
+                  headers: ['Constraint', 'Prinsip Utama', 'Manfaat Arsitektur'],
+                  rows: [
+                    ['1. Client-Server', 'Pemisahan tegas antara antarmuka client dan penyimpanan/logika server', 'Client dan server dapat dikembangkan serta di-deploy secara independen'],
+                    ['2. Stateless', 'Server tidak menyimpan state sesi antar request; setiap request membawa info lengkap', 'Sangat mudah di-scale secara horizontal ke banyak server'],
+                    ['3. Cacheable', 'Response harus mendefinisikan apakah data boleh disimpan sementara di cache client', 'Menghemat bandwidth dan mempercepat waktu muat client'],
+                    ['4. Uniform Interface', 'Antarmuka komunikasi seragam (HTTP Method, URI, JSON) terlepas dari teknologi internal', 'Perubahan internal database/bahasa server tidak merusak client'],
+                    ['5. Layered System', 'Client tidak tahu apakah terhubung langsung ke server akhir atau perantara (Gateway/LB)', 'Memungkinkan penambahan Load Balancer, API Gateway, atau pembungkus sistem lama'],
+                    ['6. Code on Demand (Opsional)', 'Server dapat mengirimkan kode eksekusi (seperti JavaScript) untuk dijalankan client', 'Mengurangi logika yang harus ditulis ulang di sisi client']
+                  ]
+                }
+              }
+            ],
+            quiz: [
+              {
+                q: 'Constraint manakah pada arsitektur REST yang bersifat opsional (tidak wajib diimplementasikan)?',
+                options: ['Stateless', 'Client-Server', 'Uniform Interface', 'Code on Demand'],
+                answer: 3,
+                explanation: 'Code on Demand adalah satu-satunya constraint dalam arsitektur REST yang bersifat opsional.'
+              }
+            ]
+          },
+          {
+            id: 'rest-04',
+            num: '04',
+            pages: 'Hal. 41 - 49',
+            title: 'Resource Naming Best Practices',
+            subtitle: 'Aturan penamaan endpoint URL yang bersih dan intuitif: kata benda jamak, hirarki resource, action khusus, kebab-case lowercase, pemetaan HTTP Method, dan query filter.',
+            sections: [
+              {
+                heading: '6 Aturan Penamaan Endpoint RESTful API',
+                content: 'Meskipun tidak ada standar baku yang memaksa, mengikuti konvensi penamaan resource membuat API mudah diprediksi oleh developer lain.',
+                table: {
+                  headers: ['Aturan', 'Contoh Benar (Best Practice)', 'Contoh Salah (Anti-Pattern)'],
+                  rows: [
+                    ['1. Gunakan Kata Benda (Bukan Kerja)', 'GET /products  |  GET /members', 'GET /get-all-products  |  GET /select-members'],
+                    ['2. Gunakan Hirarki Relasi', 'GET /products/{productId}/images', 'GET /product-images/{productId}'],
+                    ['3. Action Spesifik pada Resource', 'POST /users/login  |  POST /users/forget-password', 'POST /login-user  |  POST /forget-password-user'],
+                    ['4. Kebab-case (-) & Lowercase', '/products/{id}/warehouse-locations', '/warehouse_locations  |  /warehouseLocations'],
+                    ['5. CRUD pada HTTP Method', 'POST /products  |  GET /products/{id}', 'POST /create-product  |  GET /get-product-by-id'],
+                    ['6. Query Parameter untuk Filter', 'GET /products?name=Indomie&page=1', 'GET /products/filter-by-name/Indomie']
+                  ]
+                }
+              }
+            ],
+            quiz: [
+              {
+                q: 'Manakah penulisan URL endpoint yang sesuai dengan best practice RESTful API untuk mengambil daftar lokasi gudang dari suatu produk?',
+                options: [
+                  'GET /getProductWarehouseLocations/{productId}',
+                  'GET /products/{productId}/warehouse-locations',
+                  'GET /products/{productId}/warehouse_locations',
+                  'POST /products/warehouseLocations/{productId}'
+                ],
+                answer: 1,
+                explanation: 'Gunakan kata benda jamak, struktur hirarki /products/{productId}/..., huruf kecil (lowercase), dan tanda hubung (kebab-case).'
+              }
+            ]
+          },
+          {
+            id: 'rest-05',
+            num: '05',
+            pages: 'Hal. 50 - 59',
+            title: 'Content Negotiation & Standar JSON',
+            subtitle: 'Mengatur format pertukaran data dengan header Accept & Content-Type, merancang struktur payload JSON yang konsisten untuk sukses maupun error, serta HTTP Status Code.',
+            sections: [
+              {
+                heading: 'HTTP Header Accept & Content-Type',
+                content: 'Content Negotiation memungkinkan client dan server menyepakati format representasi data (umumnya JSON):',
+                points: [
+                  'Accept: application/json — Dikirim Client untuk memberi tahu format response yang diharapkan dari Server.',
+                  'Content-Type: application/json — Dikirim Client/Server untuk menjelaskan format data yang ada di dalam Body.'
+                ]
+              },
+              {
+                heading: 'Konsistensi Struktur Response JSON & Status Code',
+                content: 'Hindari mengubah bentuk struktur JSON secara acak antar endpoint karena akan menyulitkan parsing pada bahasa pemrograman static-typed (Java, Go, Swift, Kotlin). Selalu pasangkan dengan HTTP Status Code standar: 2xx (Sukses), 4xx (Kesalahan Client), 5xx (Kesalahan Server).',
+                code: `// Contoh Standard JSON Response Sukses (HTTP 200 OK)\n{\n  "took": 123,\n  "status": "OK",\n  "data": {\n    "name": "Eko Kurniawan Khannedy",\n    "address": "Indonesia"\n  },\n  "errors": null\n}\n\n// Contoh Standard JSON Response Error Validasi (HTTP 400 Bad Request)\n{\n  "took": 87,\n  "status": "ValidationError",\n  "data": null,\n  "errors": {\n    "name": "is not blank",\n    "address": "is not blank"\n  }\n}`
+              }
+            ],
+            quiz: [
+              {
+                q: 'HTTP Header apa yang dikirim oleh Client untuk memberi tahu Server bahwa Client menginginkan response dalam format JSON?',
+                options: ['Content-Type: application/json', 'Accept: application/json', 'Response-Format: json', 'Allow: application/json'],
+                answer: 1,
+                explanation: 'Header Accept digunakan client untuk menentukan media type yang dapat diterima dalam response.'
+              }
+            ]
+          },
+          {
+            id: 'rest-06',
+            num: '06',
+            pages: 'Hal. 60 - 66',
+            title: 'Mekanisme Caching (ETag & 304)',
+            subtitle: 'Menghemat transfer data berulang antara client dan server menggunakan validasi cache berbasis HTTP Header ETag dan If-None-Match.',
+            sections: [
+              {
+                heading: 'Alur Kerja Caching dengan ETag & If-None-Match',
+                content: 'Tanpa cache, setiap permintaan GET /products/1 akan mengunduh ulang seluruh payload dari server meskipun datanya tidak pernah berubah. Dengan mekanisme ETag:',
+                points: [
+                  '1. Client mengirim GET /products/1 untuk pertama kali.',
+                  '2. Server membalas 200 OK disertai header ETag: "33a64df551425fcc55e4d42a148795d9f25f89d4" sebagai sidik jari versi data.',
+                  '3. Client menyimpan response dan nilai ETag ke Local Storage.',
+                  '4. Pada request berikutnya, Client menyertakan header If-None-Match berisi ETag tersebut.',
+                  '5. Jika data belum berubah, Server membalas 304 Not Modified tanpa body sehingga hemat bandwidth dan Client langsung memakai data cache lokal.'
+                ]
+              }
+            ],
+            simType: 'cache-flow',
+            quiz: [
+              {
+                q: 'Status code HTTP berapa yang dikembalikan Server ketika data yang diminta dengan header If-None-Match ternyata belum mengalami perubahan?',
+                options: ['200 OK', '204 No Content', '304 Not Modified', '412 Precondition Failed'],
+                answer: 2,
+                explanation: 'HTTP 304 Not Modified memberi tahu client bahwa versi cache lokalnya masih valid dan terbaru.'
+              }
+            ]
+          },
+          {
+            id: 'rest-07',
+            num: '07',
+            pages: 'Hal. 67 - 73',
+            title: 'Idempotence pada HTTP Method',
+            subtitle: 'Menjamin keamanan saat terjadi retry jaringan otomatis dengan memahami sifat idempotent pada GET, PUT, PATCH, DELETE, serta teknik membuat POST menjadi idempotent.',
+            sections: [
+              {
+                heading: 'Apa itu Idempotent RESTful API?',
+                content: 'Suatu operasi disebut Idempotent apabila mengeksekusi request identik berkali-kali memberikan efek akhir pada state server yang sama persis seperti mengeksekusinya satu kali. Sifat ini krusial karena library HTTP client sering melakukan automatic retry saat koneksi terputus.',
+                table: {
+                  headers: ['HTTP Method', 'Idempotent?', 'Penjelasan Perilaku'],
+                  rows: [
+                    ['GET', 'Ya (Bawaan)', 'Hanya membaca data, tidak pernah mengubah state di server'],
+                    ['PUT & PATCH', 'Ya (Bawaan)', 'Mengubah data dengan nilai yang sama berulang kali menghasilkan state akhir yang tetap sama'],
+                    ['DELETE', 'Ya (Bawaan)', 'Request ke-1 menghapus data (200/204), request ke-2 mengembalikan 404, namun state akhir tetap sama: data terhapus'],
+                    ['POST', 'Tidak (Default)', 'Secara bawaan membuat record baru setiap kali dipanggil. Dapat dibuat idempotent jika ID unik di-generate oleh Client']
+                  ]
+                }
+              }
+            ],
+            quiz: [
+              {
+                q: 'Mengapa HTTP Method DELETE tetap dikategorikan sebagai operasi yang Idempotent meskipun request kedua mengembalikan 404 Not Found?',
+                options: [
+                  'Karena 404 berarti berhasil',
+                  'Karena efek akhir pada state resource di server tetap sama (data sudah terhapus) baik dipanggil 1 kali maupun 5 kali',
+                  'Karena DELETE tidak pernah menyentuh database',
+                  'Karena DELETE sama dengan GET'
+                ],
+                answer: 1,
+                explanation: 'Idempotence diukur dari efek perubahan state di server, bukan dari kesamaan kode status HTTP pada setiap percobaan.'
+              }
+            ]
+          },
+          {
+            id: 'rest-08',
+            num: '08',
+            pages: 'Hal. 74 - 81',
+            title: 'Security: Authentication & Authorization',
+            subtitle: 'Membedakan proses verifikasi identitas (Authentication) dengan hak akses (Authorization), serta implementasi Basic Auth, API-Key, dan OAuth 2.0.',
+            sections: [
+              {
+                heading: 'Authentication vs Authorization',
+                content: 'Kedua istilah ini sering tertukar namun memiliki fungsi berurutan dalam keamanan API:',
+                points: [
+                  'Authentication: Memvalidasi kredensial untuk memverifikasi siapa pemilik identitas (contoh: login username & password).',
+                  'Authorization: Dilakukan setelah authentication untuk memeriksa apakah identitas tersebut punya hak akses ke resource tertentu (contoh: Access Control List / Role).'
+                ]
+              },
+              {
+                heading: 'Mekanisme Keamanan Populer (Basic Auth, API-Key & OAuth 2.0)',
+                content: 'Pilih mekanisme keamanan sesuai tingkat kompleksitas integrasi:',
+                code: `// 1. Basic Auth (Header Authorization dengan encoding Base64)\nAuthorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=\n\n// 2. API-Key (Header kustom berisi secret key aplikasi)\nAPI-Key: random-api-key-urnod2i3unr8qy78n8nrf83ufior2u3fior\n\n// 3. OAuth 2.0 Bearer Token (Standar integrasi Mobile & Third-Party)\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`
+              }
+            ],
+            simType: 'oauth-flow',
+            quiz: [
+              {
+                q: 'Manakah pernyataan yang tepat mengenai perbedaan Authentication dan Authorization?',
+                options: [
+                  'Authentication memverifikasi identitas pengguna, sedangkan Authorization memeriksa hak akses pengguna terhadap resource',
+                  'Authorization dilakukan sebelum Authentication',
+                  'Keduanya adalah istilah yang sama persis',
+                  'Authentication hanya digunakan untuk database NoSQL'
+                ],
+                answer: 0,
+                explanation: 'Authentication menjawab "Siapa Anda?", sedangkan Authorization menjawab "Apa yang boleh Anda lakukan?".'
+              }
+            ]
+          },
+          {
+            id: 'rest-09',
+            num: '09',
+            pages: 'Hal. 82 - 91',
+            title: 'Versioning & Stateless Architecture',
+            subtitle: 'Strategi mengelola perubahan breaking-change melalui URL & Header Versioning, serta mengatasi masalah sesi login pada multi-server dengan arsitektur Stateless Token.',
+            sections: [
+              {
+                heading: 'Strategi Versioning RESTful API',
+                content: 'Usahakan selalu menjaga backward compatibility. Versioning hanya dilakukan jika perubahan tidak dapat dihindari dan berpotensi merusak aplikasi client lama.',
+                code: `// Pendekatan 1: Versioning pada URL Path\nGET http://api.example.com/v1/products\nGET http://api.example.com/v2/products\nGET http://api.example.com/2026/products\n\n// Pendekatan 2: Versioning menggunakan HTTP Header\nAPI-Version: 1\nX-API-Version: 2026`
+              },
+              {
+                heading: 'Masalah Stateful vs Solusi Stateless pada Multi-Server',
+                content: 'Jika Server 1 menyimpan sesi login di memori lokalnya, maka ketika request berikutnya diarahkan Load Balancer ke Server 2, akses client akan ditolak. Dengan Stateless RESTful API, Server 1 menghasilkan Token Login yang dikirim kembali oleh Client pada setiap request ke server manapun.',
+                points: [
+                  'Memudahkan Horizontal Scaling (cukup tambah node server baru di belakang Load Balancer).',
+                  'Setiap HTTP request bersifat independen dan memuat seluruh informasi autentikasi yang dibutuhkan.'
+                ]
+              }
+            ],
+            quiz: [
+              {
+                q: 'Apa masalah utama dari arsitektur Stateful ketika aplikasi backend di-scale menjadi beberapa server di belakang Load Balancer?',
+                options: [
+                  'Database tidak bisa menerima koneksi',
+                  'Jika client login di Server 1 lalu request berikutnya masuk ke Server 2, Server 2 tidak mengenali sesi login tersebut',
+                  'Format JSON tidak bisa dikirim',
+                  'URL endpoint menjadi terlalu panjang'
+                ],
+                answer: 1,
+                explanation: 'Karena state sesi tersimpan di memori Server 1, server lain tidak memiliki informasi sesi tersebut kecuali menggunakan pendekatan Stateless Token.'
+              }
+            ]
+          },
+          {
+            id: 'rest-10',
+            num: '10',
+            pages: 'Hal. 92 - 96',
+            title: 'HATEOAS (Hypermedia Engine)',
+            subtitle: 'Mengurangi hardcode URL di sisi client dengan menyertakan tautan navigasi resource (_links) secara dinamis di dalam response JSON.',
+            sections: [
+              {
+                heading: 'Hypermedia as the Engine of Application State',
+                content: 'HATEOAS memungkinkan response API menyertakan hyperlink menuju aksi atau relasi resource berikutnya, sehingga client tidak perlu melakukan hardcode seluruh pola URL endpoint.',
+                code: `// Contoh HATEOAS pada Resource Rekening Bank\n{\n  "account": "931313148",\n  "balance": 1000000000,\n  "_links": {\n    "self": "/accounts/931313148",\n    "deposit": "/accounts/931313148/deposit",\n    "withdraw": "/accounts/931313148/withdraw",\n    "transfer": "/accounts/931313148/transfer",\n    "close": "/accounts/931313148/close"\n  }\n}`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Apa keuntungan utama mengimplementasikan HATEOAS pada response RESTful API?',
+                options: [
+                  'Client dapat menemukan URL aksi dan relasi resource secara dinamis dari response tanpa perlu melakukan hardcode semua URL',
+                  'Mengubah database MySQL menjadi MongoDB secara otomatis',
+                  'Menghapus kebutuhan akan protokol HTTP',
+                  'Membuat ukuran file gambar menjadi lebih kecil'
+                ],
+                answer: 0,
+                explanation: 'HATEOAS menyematkan tautan navigasi (_links) di dalam representasi resource sehingga client dipandu secara dinamis.'
+              }
+            ]
+          },
+          {
+            id: 'rest-11',
+            num: '11',
+            pages: 'Hal. 97 - 108',
+            title: 'Dokumentasi & Tahapan Development API',
+            subtitle: 'Standar dokumentasi dengan OpenAPI & Swagger UI, menghindari 5 kesalahan fatal desain API, serta alur kerja ideal dari Business Flow menuju API Development.',
+            sections: [
+              {
+                heading: 'OpenAPI Specification & Tools Dokumentasi',
+                content: 'OpenAPI adalah spesifikasi standar industri untuk mendeskripsikan kontrak RESTful API. Dari dokumen OpenAPI, tim dapat menghasilkan dokumentasi interaktif (Swagger UI, Stoplight, Redoc) sekaligus melakukan code generation untuk client.',
+                points: [
+                  '5 Kesalahan Fatal Membuat API: (1) Selalu membuat CRUD per tabel database, (2) Menyamakan response API persis dengan struktur kolom tabel, (3) Membuat API sebelum merancang alur UI/UX, (4) Mengembalikan seluruh kolom selengkap-lengkapnya, (5) Membuat endpoint yang tidak dibutuhkan client.'
+                ]
+              },
+              {
+                heading: 'Alur Kerja Ideal Pembuatan API (Studi Kasus Shopping Cart)',
+                content: 'Urutan perancangan API yang berorientasi pada kebutuhan pengguna: Business Flow -> UI/UX Screen -> API Documentation -> Develop RESTful API.',
+                code: `// Pemetaan Endpoint Berdasarkan Kebutuhan Screen Shopping Cart:\n1. Screen Product Detail : GET /products/{productId}  |  POST /carts\n2. Screen Shopping Cart  : GET /carts  |  PATCH /carts/products/{productId}\n3. Screen Shipping Addr  : GET /addresses  |  PUT /carts/addresses  |  POST /orders\n4. Screen Order Detail   : GET /orders/{orderId}`
+              }
+            ],
+            quiz: [
+              {
+                q: 'Manakah urutan tahapan pengembangan RESTful API yang paling tepat agar API sesuai kebutuhan aplikasi client?',
+                options: [
+                  'Buat Tabel Database -> Generate CRUD API -> Buat UI/UX -> Tulis Dokumentasi',
+                  'Business Flow -> UI/UX Screen -> API Documentation -> Develop RESTful API',
+                  'Develop RESTful API -> Tulis Business Flow -> Hapus Dokumentasi',
+                  'Buat Swagger UI -> Buat Database -> Abaikan UI/UX'
+                ],
+                answer: 1,
+                explanation: 'Merancang API berangkat dari Business Flow dan kebutuhan layar (UI/UX Screen) mencegah pembuatan endpoint mubazir dan kebocoran skema tabel.'
+              }
+            ]
+          },
+          {
+            id: 'rest-12',
+            num: '12',
+            pages: 'Hal. 109 - 121',
+            title: 'Maintenance & Richardson Maturity Model',
+            subtitle: 'Aturan evolusi API tanpa merusak versi client lama, serta evaluasi tingkat kematangan RESTful API melalui 4 tingkatan Richardson Maturity Model.',
+            sections: [
+              {
+                heading: 'Aturan Maintenance RESTful API',
+                content: 'Saat aplikasi mobile versi 1.0, 1.3, hingga 2.0 masih aktif digunakan pengguna, perubahan pada backend API wajib mematuhi aturan kompatibilitas:',
+                table: {
+                  headers: ['Boleh Dilakukan (Safe)', 'Tidak Boleh Dilakukan (Breaking Change)'],
+                  rows: [
+                    ['Menambah field data baru pada response yang sudah ada', 'Mengubah total struktur response data yang sudah ada'],
+                    ['Menambah endpoint API baru pada URL berbeda', 'Mengubah nama atau tipe data field response lama'],
+                    ['Mengoptimasi kecepatan proses internal endpoint', 'Menghapus endpoint API yang masih digunakan client'],
+                    ['Menggabungkan endpoint tanpa menghapus endpoint lama', 'Memecah (split) satu API menjadi dua dan menghapus API lama']
+                  ]
+                }
+              },
+              {
+                heading: 'Richardson Maturity Model (Level 0 - Level 3)',
+                content: 'Model evaluasi yang diperkenalkan Leonard Richardson untuk mengukur seberapa penuh layanan web mengadopsi prinsip REST:',
+                table: {
+                  headers: ['Level', 'Karakteristik Utama', 'Contoh Implementasi'],
+                  rows: [
+                    ['Level 0', 'One URL, One HTTP Method', 'SOAP atau XML-RPC (semua aksi dikirim via POST ke satu endpoint tunggal)'],
+                    ['Level 1', 'Many URLs, One HTTP Method', 'Sudah memisahkan resource URL (/products, /orders), namun semua masih memakai POST'],
+                    ['Level 2', 'Many URLs, Multiple HTTP Verbs', 'Standar mayoritas API modern: GET, POST, PUT, PATCH, DELETE sesuai semantik + HTTP Status Code'],
+                    ['Level 3', 'Hypermedia Controls (HATEOAS)', 'Level tertinggi: setiap response menyertakan tautan relasi (_links) menuju resource berikutnya']
+                  ]
+                }
+              }
+            ],
+            simType: 'rmm-ladder',
+            quiz: [
+              {
+                q: 'Pada tingkatan berapakah sebuah Web Service berada jika sudah menggunakan banyak URL resource dan memanfaatkan HTTP Method (GET, POST, PUT, DELETE) secara tepat namun belum menerapkan HATEOAS?',
+                options: ['Level 0', 'Level 1', 'Level 2', 'Level 3'],
+                answer: 2,
+                explanation: 'Level 2 pada Richardson Maturity Model ditandai dengan penggunaan banyak URI resource yang masing-masing mendukung HTTP Verbs dan Status Code standar.'
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let viewMode = 'home'; // 'home' | 'chapter'
+    let activeCourseId = 'mysql';
+    let activeChapterIdx = 0;
+    let activeTab = 'materi'; // 'materi' | 'visual' | 'kuis'
+    let completedChapters = JSON.parse(localStorage.getItem('noteduca_completed_v1') || '[]');
+    let searchQuery = '';
+
+    // =========================================================================
+    // 3. SYNTAX HIGHLIGHTER (SQL & JSON)
+    // =========================================================================
+    function highlightCode(code) {
+      let escaped = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Comments (-- or // or #)
+      escaped = escaped.replace(/(\/\/.*$|--.*$|#.*$)/gm, '<span class="tok-cmt">$1</span>');
+      // Double-quoted JSON keys
+      escaped = escaped.replace(/(&quot;[^&]+&quot;|"[^"]+")(?=\s*:)/g, '<span class="tok-key">$1</span>');
+      // Strings (single & double quotes)
+      escaped = escaped.replace(/('[^']*'|(?<!class="tok-key">)"[^"]*")/g, '<span class="tok-str">$1</span>');
+      // SQL & HTTP Keywords
+      const keywords = /\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|DATABASE|DATABASES|USE|DROP|TABLE|TABLES|ALTER|ADD|COLUMN|RENAME|TO|MODIFY|AFTER|PRIMARY|KEY|FOREIGN|REFERENCES|CONSTRAINT|UNIQUE|CHECK|INDEX|FULLTEXT|MATCH|AGAINST|IN|NATURAL|LANGUAGE|MODE|BOOLEAN|JOIN|INNER|LEFT|RIGHT|CROSS|ON|AND|OR|NOT|NULL|IS|BETWEEN|LIKE|ORDER|BY|ASC|DESC|LIMIT|DISTINCT|GROUP|HAVING|UNION|ALL|START|TRANSACTION|COMMIT|ROLLBACK|FOR|LOCK|UNLOCK|INSTANCE|BACKUP|USER|GRANT|REVOKE|SHOW|GRANTS|PASSWORD|SOURCE|ENGINE|DEFAULT|AUTO_INCREMENT|UNSIGNED|ZEROFILL|CASE|WHEN|THEN|ELSE|END|IF|IFNULL|COUNT|AVG|MAX|MIN|SUM|TRUNCATE|DESCRIBE|GET|POST|PUT|PATCH|Authorization|Basic|Bearer|Accept|Content-Type|ETag|If-None-Match)\b/g;
+      escaped = escaped.replace(keywords, '<span class="tok-kw">$1</span>');
+      // Data types
+      const types = /\b(TINYINT|SMALLINT|MEDIUMINT|INT|BIGINT|FLOAT|DOUBLE|DECIMAL|CHAR|VARCHAR|TINYTEXT|TEXT|MEDIUMTEXT|LONGTEXT|ENUM|DATE|DATETIME|TIMESTAMP|TIME|YEAR|BOOLEAN|BLOB|JSON|InnoDB|CURRENT_TIMESTAMP)\b/g;
+      escaped = escaped.replace(types, '<span class="tok-type">$1</span>');
+      // Numbers
+      escaped = escaped.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
+
+      return escaped;
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & PROGRESS HELPERS
+    // =========================================================================
+    function getCourseProgress(courseKey) {
+      const chaps = courses[courseKey].chapters;
+      const done = chaps.filter(c => completedChapters.includes(c.id)).length;
+      const pct = Math.round((done / chaps.length) * 100);
+      return { done, total: chaps.length, pct };
+    }
+
+    function goHome() {
+      viewMode = 'home';
+      closeMobileSidebar();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchCourse(courseKey, chapterIndex = 0) {
+      activeCourseId = courseKey;
+      activeChapterIdx = chapterIndex;
+      activeTab = 'materi';
+      viewMode = 'chapter';
+      closeMobileSidebar();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      renderMainViewport();
+      lucide.createIcons();
+    }
+
+    function toggleChapterDone(chapId) {
+      if (completedChapters.includes(chapId)) {
+        completedChapters = completedChapters.filter(id => id !== chapId);
+        showToast('Status bab ditandai belum selesai');
+      } else {
+        completedChapters.push(chapId);
+        showToast('Bab selesai dipelajari');
+      }
+      localStorage.setItem('noteduca_completed_v1', JSON.stringify(completedChapters));
+      renderApp();
+    }
+
+    function resetAllProgress() {
+      completedChapters = [];
+      localStorage.removeItem('noteduca_completed_v1');
+      renderApp();
+      showToast('Seluruh progres belajar direset');
+    }
+
+    // =========================================================================
+    // 5. RENDER HEADER & SIDEBAR
+    // =========================================================================
+    function renderChrome() {
+      // Top Nav Pills
+      const topHome = document.getElementById('nav-top-home');
+      const topMysql = document.getElementById('nav-top-mysql');
+      const topRest = document.getElementById('nav-top-rest');
+
+      [topHome, topMysql, topRest].forEach(el => {
+        if (el) el.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1.5';
+      });
+
+      if (viewMode === 'home' && topHome) {
+        topHome.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs transition';
+      } else if (activeCourseId === 'mysql' && topMysql) {
+        topMysql.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow-xs transition flex items-center gap-1.5';
+      } else if (activeCourseId === 'rest' && topRest) {
+        topRest.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-xs transition flex items-center gap-1.5';
+      }
+
+      // Sidebar Home & Course Switcher
+      const sideHome = document.getElementById('side-home-btn');
+      const sideMysql = document.getElementById('side-course-mysql');
+      const sideRest = document.getElementById('side-course-rest');
+
+      sideHome.className = viewMode === 'home'
+        ? 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 transition'
+        : 'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition';
+
+      sideMysql.className = (viewMode === 'chapter' && activeCourseId === 'mysql')
+        ? 'flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow-xs transition'
+        : 'flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+
+      sideRest.className = (viewMode === 'chapter' && activeCourseId === 'rest')
+        ? 'flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-xs transition'
+        : 'flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+
+      // Sidebar Progress
+      const course = courses[activeCourseId];
+      const prog = getCourseProgress(activeCourseId);
+      document.getElementById('sidebar-course-label').textContent = `Progres ${course.shortTitle}`;
+      document.getElementById('sidebar-progress-pct').textContent = `${prog.pct}%`;
+      document.getElementById('sidebar-progress-bar').style.width = `${prog.pct}%`;
+      document.getElementById('sidebar-completed-count').textContent = `${prog.done} dari ${prog.total} Bab Selesai`;
+
+      // Sidebar Chapter List (supports cross-course search if searchQuery is active)
+      const nav = document.getElementById('chapter-nav');
+      let listItems = [];
+
+      if (searchQuery.trim().length > 0) {
+        const q = searchQuery.toLowerCase();
+        ['mysql', 'rest'].forEach(cKey => {
+          courses[cKey].chapters.forEach((ch, idx) => {
+            const matchTitle = ch.title.toLowerCase().includes(q) || ch.subtitle.toLowerCase().includes(q);
+            const matchSec = ch.sections.some(s =>
+              s.heading.toLowerCase().includes(q) ||
+              s.content.toLowerCase().includes(q) ||
+              (s.code && s.code.toLowerCase().includes(q))
+            );
+            if (matchTitle || matchSec) {
+              listItems.push({ courseKey: cKey, chapter: ch, idx });
+            }
+          });
+        });
+      } else {
+        listItems = course.chapters.map((ch, idx) => ({ courseKey: activeCourseId, chapter: ch, idx }));
+      }
+
+      if (listItems.length === 0) {
+        nav.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-400">
+            <i data-lucide="search-x" class="w-7 h-7 mx-auto mb-2 opacity-50"></i>
+            <p>Tidak ada materi untuk "<span class="text-slate-200">${searchQuery}</span>"</p>
+          </div>
+        `;
+        return;
+      }
+
+      nav.innerHTML = listItems.map(item => {
+        const isCurrent = viewMode === 'chapter' && item.courseKey === activeCourseId && item.idx === activeChapterIdx;
+        const isDone = completedChapters.includes(item.chapter.id);
+        const badgeColor = item.courseKey === 'mysql' ? 'text-sky-500' : 'text-indigo-400';
+
+        return `
+          <button onclick="switchCourse('${item.courseKey}', ${item.idx})" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition ${
+            isCurrent
+              ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30 font-semibold'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900/80 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'
+          }">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-mono ${
+              isCurrent
+                ? 'bg-sky-600 text-white'
+                : isDone
+                  ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+            }">
+              ${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : item.chapter.num}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs sm:text-[13px] truncate">${item.chapter.title}</div>
+              <div class="flex items-center gap-2 text-[10px] font-mono opacity-75">
+                ${searchQuery ? `<span class="${badgeColor} font-bold uppercase">${item.courseKey}</span>` : ''}
+                <span>${item.chapter.pages}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. RENDER MAIN VIEWPORT (HOME OVERVIEW OR CHAPTER DETAIL)
+    // =========================================================================
+    function renderMainViewport() {
+      const main = document.getElementById('main-viewport');
+      main.classList.remove('fade-in');
+      void main.offsetWidth;
+      main.classList.add('fade-in');
+
+      if (viewMode === 'home') {
+        main.innerHTML = renderHomeOverview();
+        return;
+      }
+
+      const course = courses[activeCourseId];
+      const chap = course.chapters[activeChapterIdx];
+      const isDone = completedChapters.includes(chap.id);
+
+      const prevChap = activeChapterIdx > 0 ? course.chapters[activeChapterIdx - 1] : null;
+      const nextChap = activeChapterIdx < course.chapters.length - 1 ? course.chapters[activeChapterIdx + 1] : null;
+
+      main.innerHTML = `
+        <!-- Breadcrumb & Status -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800/80">
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <button onclick="goHome()" class="hover:text-sky-500 transition font-medium">noteduca</button>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <span class="font-semibold text-slate-700 dark:text-slate-300">${course.title}</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono font-semibold text-xs">BAB ${chap.num}</span>
+            <span class="hidden sm:inline font-mono text-xs text-slate-400">(${chap.pages})</span>
+          </div>
+
+          <button onclick="toggleChapterDone('${chap.id}')" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+            isDone
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+              : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/50 text-slate-700 dark:text-slate-300'
+          }">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>${isDone ? 'Selesai Dipelajari' : 'Tandai Bab Selesai'}</span>
+          </button>
+        </div>
+
+        <!-- Chapter Header -->
+        <div class="mb-6">
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-3">${chap.title}</h1>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">${chap.subtitle}</p>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-8 overflow-x-auto">
+          <button onclick="switchTab('materi')" class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+            activeTab === 'materi' ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Materi &amp; Sintaks</span>
+          </button>
+          <button onclick="switchTab('visual')" class="flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+            activeTab === 'visual' ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+            <span>Diagram &amp; Simulasi</span>
+          </button>
+          <button onclick="switchTab('kuis')" class="flex-1 min-w-[120px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+            activeTab === 'kuis' ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <span>Kuis Evaluasi</span>
+          </button>
+        </div>
+
+        <!-- Tab Body -->
+        <div id="chapter-tab-body" class="space-y-8">
+          ${activeTab === 'materi' ? renderMateriSections(chap) : activeTab === 'visual' ? renderVisualPanel(chap) : renderQuizPanel(chap)}
+        </div>
+
+        <!-- Bottom Chapter Pagination -->
+        <div class="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          <button ${prevChap ? `onclick="switchCourse('${activeCourseId}', ${activeChapterIdx - 1})"` : 'disabled'} class="flex items-center gap-3 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-sky-500/50 transition text-left disabled:opacity-40 disabled:pointer-events-none">
+            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bab Sebelumnya</div>
+              <div class="text-sm font-bold text-slate-800 dark:text-slate-200 line-clamp-1">${prevChap ? `${prevChap.num}. ${prevChap.title}` : 'Awal Modul'}</div>
+            </div>
+          </button>
+
+          <button ${nextChap ? `onclick="switchCourse('${activeCourseId}', ${activeChapterIdx + 1})"` : 'disabled'} class="flex items-center justify-between sm:justify-end gap-3 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-sky-500/50 transition text-right disabled:opacity-40 disabled:pointer-events-none">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bab Selanjutnya</div>
+              <div class="text-sm font-bold text-slate-800 dark:text-slate-200 line-clamp-1">${nextChap ? `${nextChap.num}. ${nextChap.title}` : 'Akhir Modul'}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
+          </button>
+        </div>
+
+        ${renderFooter()}
+      `;
+
+      if (activeTab === 'visual') {
+        initVisualHandlers(chap);
+      }
+    }
+
+    function renderHomeOverview() {
+      const mysqlProg = getCourseProgress('mysql');
+      const restProg = getCourseProgress('rest');
+      const totalDone = mysqlProg.done + restProg.done;
+      const totalAll = mysqlProg.total + restProg.total;
+      const totalPct = Math.round((totalDone / totalAll) * 100);
+
+      return `
+        <div class="space-y-10">
+          <!-- Hero Banner -->
+          <section class="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6 sm:p-10 shadow-sm">
+            <div class="max-w-3xl space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <span>noteduca Software Engineering Curriculum</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                Kuasai Arsitektur <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-500">Basis Data &amp; RESTful API</span> Secara Terstruktur
+              </h1>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                Platform dokumentasi interaktif <strong>noteduca</strong> merangkum 401 halaman materi inti pengembangan backend menjadi 25 bab terstruktur, lengkap dengan diagram arsitektur, SQL Interactive Lab, dan RESTful API Client Playground.
+              </p>
+
+              <!-- Overall Progress Card -->
+              <div class="pt-2 max-w-md">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="font-semibold text-slate-700 dark:text-slate-300">Total Progres Kurikulum</span>
+                  <span class="font-mono font-bold text-emerald-500">${totalDone} / ${totalAll} Bab (${totalPct}%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-400 transition-all duration-300" style="width: ${totalPct}%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Two Main Course Cards -->
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Course 1: MySQL -->
+            <div class="flex flex-col justify-between p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-sky-500/50 transition shadow-xs">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <div class="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
+                    <i data-lucide="database" class="w-6 h-6"></i>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400">13 Bab &bull; 280 Hal</span>
+                </div>
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2">1. MySQL Relational Database</h2>
+                  <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Pelajari fundamental DBMS, pemilihan tipe data presisi, DDL/DML, operator filtering, fungsi agregasi, B-Tree Index, Full-Text Search, Foreign Key &amp; JOIN, Subquery, hingga ACID Transaction dan Locking.
+                  </p>
+                </div>
+                <div class="pt-2">
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-500">Penyelesaian Modul</span>
+                    <span class="font-mono font-semibold text-sky-500">${mysqlProg.done}/${mysqlProg.total} Bab (${mysqlProg.pct}%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-sky-500 transition-all" style="width: ${mysqlProg.pct}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-3">
+                <button onclick="switchCourse('mysql', 0)" class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition">
+                  <span>Mulai Belajar MySQL</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openSqlSandbox()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+                  Buka SQL Lab
+                </button>
+              </div>
+            </div>
+
+            <!-- Course 2: RESTful API -->
+            <div class="flex flex-col justify-between p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-indigo-500/50 transition shadow-xs">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                    <i data-lucide="globe" class="w-6 h-6"></i>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">12 Bab &bull; 121 Hal</span>
+                </div>
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2">2. RESTful API Architecture</h2>
+                  <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Pahami 4 pola integrasi aplikasi, 6 constraint REST Roy Fielding, Resource Naming best practices, standar JSON &amp; HTTP Status, ETag Caching, Idempotence, OAuth 2.0, HATEOAS, OpenAPI, hingga Richardson Maturity Model.
+                  </p>
+                </div>
+                <div class="pt-2">
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-500">Penyelesaian Modul</span>
+                    <span class="font-mono font-semibold text-indigo-500">${restProg.done}/${restProg.total} Bab (${restProg.pct}%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-500 transition-all" style="width: ${restProg.pct}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-3">
+                <button onclick="switchCourse('rest', 0)" class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition">
+                  <span>Mulai Belajar REST API</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openRestSandbox()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+                  Buka REST Lab
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Syllabus Directory Grid -->
+          <section class="space-y-6">
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Daftar Lengkap Silabus Pembelajaran</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- MySQL List -->
+              <div class="p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-2">
+                <div class="text-xs font-mono font-bold uppercase tracking-wider text-sky-500 px-2 pb-1">Modul 01 &mdash; MySQL Database</div>
+                ${courses.mysql.chapters.map((ch, idx) => `
+                  <button onclick="switchCourse('mysql', ${idx})" class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left text-xs sm:text-sm transition">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                      <span class="font-mono text-xs text-slate-400">${ch.num}</span>
+                      <span class="truncate text-slate-700 dark:text-slate-200 font-medium">${ch.title}</span>
+                    </span>
+                    ${completedChapters.includes(ch.id) ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>' : '<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>'}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- REST List -->
+              <div class="p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-2">
+                <div class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 px-2 pb-1">Modul 02 &mdash; RESTful API</div>
+                ${courses.rest.chapters.map((ch, idx) => `
+                  <button onclick="switchCourse('rest', ${idx})" class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left text-xs sm:text-sm transition">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                      <span class="font-mono text-xs text-slate-400">${ch.num}</span>
+                      <span class="truncate text-slate-700 dark:text-slate-200 font-medium">${ch.title}</span>
+                    </span>
+                    ${completedChapters.includes(ch.id) ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>' : '<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>'}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          ${renderFooter()}
+        </div>
+      `;
+    }
+
+    function renderMateriSections(chap) {
+      return chap.sections.map((sec, idx) => {
+        let pointsHTML = '';
+        if (sec.points && sec.points.length) {
+          pointsHTML = `
+            <ul class="mt-4 space-y-2.5">
+              ${sec.points.map(pt => `
+                <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <span class="mt-1 p-0.5 rounded-full bg-sky-500/15 text-sky-500 shrink-0">
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <span>${pt}</span>
+                </li>
+              `).join('')}
+            </ul>
+          `;
+        }
+
+        let tableHTML = '';
+        if (sec.table) {
+          tableHTML = `
+            <div class="mt-4 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+                    ${sec.table.headers.map(h => `<th class="py-3 px-4 font-semibold">${h}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800/70 bg-white dark:bg-slate-925">
+                  ${sec.table.rows.map(row => `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
+                      ${row.map((cell, cIdx) => `<td class="py-2.5 px-4 ${cIdx === 0 ? 'font-mono font-semibold text-sky-600 dark:text-sky-400' : 'text-slate-600 dark:text-slate-300'}">${cell}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        let codeHTML = '';
+        if (sec.code) {
+          const codeId = `code-${chap.id}-${idx}`;
+          codeHTML = `
+            <div class="mt-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden shadow-xs">
+              <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                  <span class="ml-2 text-[11px] font-mono text-slate-400">Contoh Kode</span>
+                </div>
+                <button onclick="copyCodeBlock('${codeId}')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin</span>
+                </button>
+              </div>
+              <pre class="p-4 text-xs sm:text-sm font-mono text-slate-200 overflow-x-auto leading-relaxed"><code id="${codeId}">${highlightCode(sec.code)}</code></pre>
+            </div>
+          `;
+        }
+
+        return `
+          <section class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 shadow-xs">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">${sec.heading}</h2>
+            </div>
+            <p class="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">${sec.content}</p>
+            ${pointsHTML}
+            ${tableHTML}
+            ${codeHTML}
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderFooter() {
+      return `
+        <footer class="mt-12 pt-6 border-t border-slate-200/70 dark:border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div class="font-semibold text-slate-700 dark:text-slate-300">noteduca &mdash; Software Engineering Documentation</div>
+        </footer>
+      `;
+    }
+
+    // =========================================================================
+    // 7. VISUAL DIAGRAMS & INTERACTIVE SIMULATIONS PER CHAPTER
+    // =========================================================================
+    function renderVisualPanel(chap) {
+      switch (chap.simType) {
+        case 'char-varchar':
+          return `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-5">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Simulasi Alokasi Byte CHAR(10) vs VARCHAR(10)</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Ketik teks untuk melihat perbedaan alokasi penyimpanan fisik di MySQL.</p>
+              </div>
+              <input id="char-sim-input" type="text" maxlength="10" value="noteduca" oninput="updateCharSim()" class="w-full max-w-md px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-sm" />
+              <div id="char-sim-result" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+          `;
+
+        case 'venn-join':
+          return `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-5">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Diagram Venn Interaktif Jenis JOIN</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Pilih tipe JOIN untuk memvisualisasikan irisan himpunan data antar dua tabel.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="updateJoinVenn('INNER')" id="btn-join-INNER" class="join-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white">INNER JOIN</button>
+                <button onclick="updateJoinVenn('LEFT')" id="btn-join-LEFT" class="join-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">LEFT JOIN</button>
+                <button onclick="updateJoinVenn('RIGHT')" id="btn-join-RIGHT" class="join-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">RIGHT JOIN</button>
+                <button onclick="updateJoinVenn('CROSS')" id="btn-join-CROSS" class="join-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">CROSS JOIN</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <div class="flex justify-center p-6 rounded-2xl bg-slate-950 border border-slate-800" id="venn-svg-container"></div>
+                <div class="space-y-3" id="venn-desc-container"></div>
+              </div>
+            </div>
+          `;
+
+        case 'venn-set':
+          return `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-5">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Simulator Set Operator (UNION, INTERSECT, MINUS)</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Uji penggabungan himpunan email dari tabel customers dan guestbooks.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="updateSetSim('UNION')" id="btn-set-UNION" class="set-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white">UNION</button>
+                <button onclick="updateSetSim('UNION ALL')" id="btn-set-UNION ALL" class="set-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">UNION ALL</button>
+                <button onclick="updateSetSim('INTERSECT')" id="btn-set-INTERSECT" class="set-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">INTERSECT</button>
+                <button onclick="updateSetSim('MINUS')" id="btn-set-MINUS" class="set-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">MINUS</button>
+              </div>
+              <div id="set-sim-output" class="p-5 rounded-2xl bg-slate-950 border border-slate-800 text-slate-200"></div>
+            </div>
+          `;
+
+        case 'tx-sim':
+          return `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-5">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Simulasi ACID Transaction (COMMIT vs ROLLBACK)</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Jalankan tahapan transaksi dan amati perubahan stok pada sesi transaksi vs penyimpanan permanen.</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div id="tx-db-state" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-xs font-mono text-slate-200"></div>
+                <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-4">
+                  <div id="tx-log" class="text-xs font-mono text-sky-400">Status: Siap memulai transaksi</div>
+                  <div class="flex flex-wrap gap-2">
+                    <button onclick="txAction('START')" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold">1. START TRANSACTION</button>
+                    <button onclick="txAction('ORDER')" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">2. Kurangi 10 Stok</button>
+                    <button onclick="txAction('COMMIT')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">3A. COMMIT</button>
+                    <button onclick="txAction('ROLLBACK')" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">3B. ROLLBACK</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 'integration-diagram':
+          return `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-5">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Diagram Arsitektur 4 Pola Integrasi Aplikasi</h3>
+              <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 overflow-x-auto">
+                <svg viewBox="0 0 680 260" class="w-full min-w-[540px] h-auto font-mono">
+                  <!-- Row 1: File Sharing -->
+                  <rect x="20" y="15" width="120" height="40" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="80" y="39" fill="#f8fafc" font-size="11" text-anchor="middle">Client App</text>
+                  <line x1="140" y1="35" x2="270" y2="35" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4"/>
+                  <rect x="270" y="15" width="140" height="40" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+                  <text x="340" y="39" fill="#fbbf24" font-size="11" text-anchor="middle">Shared File (CSV)</text>
+                  <line x1="410" y1="35" x2="540" y2="35" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4"/>
+                  <rect x="540" y="15" width="120" height="40" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="600" y="39" fill="#f8fafc" font-size="11" text-anchor="middle">Server App</text>
+
+                  <!-- Row 2: Database Sharing -->
+                  <rect x="20" y="78" width="120" height="40" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+                  <text x="80" y="102" fill="#f8fafc" font-size="11" text-anchor="middle">Client App</text>
+                  <line x1="140" y1="98" x2="270" y2="98" stroke="#34d399" stroke-width="1.5"/>
+                  <rect x="270" y="78" width="140" height="40" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+                  <text x="340" y="102" fill="#34d399" font-size="11" text-anchor="middle">Shared Database</text>
+                  <line x1="410" y1="98" x2="540" y2="98" stroke="#34d399" stroke-width="1.5"/>
+                  <rect x="540" y="78" width="120" height="40" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+                  <text x="600" y="102" fill="#f8fafc" font-size="11" text-anchor="middle">Server App</text>
+
+                  <!-- Row 3: Remote Procedure Invocation (REST API) -->
+                  <rect x="20" y="141" width="120" height="40" rx="8" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/>
+                  <text x="80" y="165" fill="#f8fafc" font-size="11" text-anchor="middle">Client App</text>
+                  <line x1="140" y1="161" x2="540" y2="161" stroke="#818cf8" stroke-width="2"/>
+                  <rect x="255" y="147" width="170" height="28" rx="6" fill="#312e81"/>
+                  <text x="340" y="165" fill="#c7d2fe" font-size="10" text-anchor="middle">RESTful API (Sync HTTP)</text>
+                  <rect x="540" y="141" width="120" height="40" rx="8" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/>
+                  <text x="600" y="165" fill="#f8fafc" font-size="11" text-anchor="middle">Server App</text>
+
+                  <!-- Row 4: Messaging -->
+                  <rect x="20" y="204" width="120" height="40" rx="8" fill="#0f172a" stroke="#f472b6" stroke-width="1.5"/>
+                  <text x="80" y="228" fill="#f8fafc" font-size="11" text-anchor="middle">Producer App</text>
+                  <line x1="140" y1="224" x2="270" y2="224" stroke="#f472b6" stroke-width="1.5"/>
+                  <rect x="270" y="204" width="140" height="40" rx="8" fill="#1e293b" stroke="#f472b6" stroke-width="1.5"/>
+                  <text x="340" y="228" fill="#f472b6" font-size="11" text-anchor="middle">Message Broker</text>
+                  <line x1="410" y1="224" x2="540" y2="224" stroke="#f472b6" stroke-width="1.5"/>
+                  <rect x="540" y="204" width="120" height="40" rx="8" fill="#0f172a" stroke="#f472b6" stroke-width="1.5"/>
+                  <text x="600" y="228" fill="#f8fafc" font-size="11" text-anchor="middle">Consumer App</text>
+                </svg>
+              </div>
+            </div>
+          `;
+
+        case 'cache-flow':
+          return `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white">Simulasi Alur ETag &amp; 304 Not Modified</h3>
+                  <p class="text-sm text-slate-500 dark:text-slate-400">Uji permintaan pertama vs permintaan kedua dengan cache ETag di REST Playground.</p>
+                </div>
+                <button onclick="openRestSandbox()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Uji di REST Lab</button>
+              </div>
+              <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 overflow-x-auto">
+                <svg viewBox="0 0 640 210" class="w-full min-w-[500px] h-auto font-mono">
+                  <rect x="30" y="25" width="150" height="160" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="105" y="50" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">HTTP Client</text>
+                  <rect x="50" y="130" width="110" height="38" rx="6" fill="#1e293b" stroke="#fbbf24"/>
+                  <text x="105" y="153" fill="#fbbf24" font-size="10" text-anchor="middle">Local Cache</text>
+
+                  <rect x="460" y="25" width="150" height="160" rx="12" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/>
+                  <text x="535" y="50" fill="#818cf8" font-size="12" font-weight="bold" text-anchor="middle">REST Server</text>
+
+                  <line x1="180" y1="65" x2="460" y2="65" stroke="#34d399" stroke-width="1.5"/>
+                  <text x="320" y="58" fill="#34d399" font-size="10" text-anchor="middle">1. GET /products/1</text>
+
+                  <line x1="460" y1="95" x2="180" y2="95" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="320" y="88" fill="#38bdf8" font-size="10" text-anchor="middle">2. 200 OK + ETag: "v1-hash"</text>
+
+                  <line x1="180" y1="130" x2="460" y2="130" stroke="#fbbf24" stroke-width="1.5"/>
+                  <text x="320" y="123" fill="#fbbf24" font-size="10" text-anchor="middle">3. GET /products/1 + If-None-Match: "v1-hash"</text>
+
+                  <line x1="460" y1="162" x2="180" y2="162" stroke="#f472b6" stroke-width="1.5"/>
+                  <text x="320" y="155" fill="#f472b6" font-size="10" text-anchor="middle">4. 304 Not Modified (Ambil dari Local Cache)</text>
+                </svg>
+              </div>
+            </div>
+          `;
+
+        case 'oauth-flow':
+          return `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-5">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Diagram Alur OAuth 2.0 (Access Token &amp; Refresh Token)</h3>
+              <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 overflow-x-auto">
+                <svg viewBox="0 0 660 220" class="w-full min-w-[520px] h-auto font-mono">
+                  <rect x="20" y="30" width="130" height="160" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="85" y="114" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Client App</text>
+
+                  <rect x="490" y="20" width="150" height="75" rx="12" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+                  <text x="565" y="62" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">Auth Server</text>
+
+                  <rect x="490" y="125" width="150" height="75" rx="12" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/>
+                  <text x="565" y="167" fill="#818cf8" font-size="11" font-weight="bold" text-anchor="middle">Resource Server</text>
+
+                  <line x1="150" y1="45" x2="490" y2="45" stroke="#34d399" stroke-width="1.5"/>
+                  <text x="320" y="38" fill="#34d399" font-size="10" text-anchor="middle">(A) Authorization Grant / Login</text>
+
+                  <line x1="490" y1="75" x2="150" y2="75" stroke="#fbbf24" stroke-width="1.5"/>
+                  <text x="320" y="68" fill="#fbbf24" font-size="10" text-anchor="middle">(B) Access Token + Refresh Token</text>
+
+                  <line x1="150" y1="145" x2="490" y2="145" stroke="#818cf8" stroke-width="1.5"/>
+                  <text x="320" y="138" fill="#818cf8" font-size="10" text-anchor="middle">(C) Request Data + Bearer Access Token</text>
+
+                  <line x1="490" y1="178" x2="150" y2="178" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="320" y="171" fill="#38bdf8" font-size="10" text-anchor="middle">(D) Protected Resource JSON</text>
+                </svg>
+              </div>
+            </div>
+          `;
+
+        case 'rmm-ladder':
+          return `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-4">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Tangga Kematangan Richardson Maturity Model</h3>
+              <div class="space-y-3">
+                <div class="p-4 rounded-2xl bg-indigo-500/15 border border-indigo-500/40">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-mono font-bold text-indigo-400 text-sm">LEVEL 3 &mdash; Hypermedia Controls (HATEOAS)</span>
+                    <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500 text-white">Glory of REST</span>
+                  </div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300">Resource mendeskripsikan kapabilitas dan tautan relasi berikutnya melalui properti _links.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30">
+                  <div class="font-mono font-bold text-sky-400 text-sm mb-1">LEVEL 2 &mdash; HTTP Verbs &amp; Status Codes</div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300">Banyak URI resource, masing-masing mendukung GET, POST, PUT, PATCH, DELETE sesuai semantik HTTP.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                  <div class="font-mono font-bold text-slate-700 dark:text-slate-300 text-sm mb-1">LEVEL 1 &mdash; Resources (Many URLs, One Method)</div>
+                  <p class="text-xs text-slate-600 dark:text-slate-400">Sudah membagi endpoint berdasarkan resource, tetapi semua aksi masih dikirim via POST.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <div class="font-mono font-bold text-slate-500 text-sm mb-1">LEVEL 0 &mdash; The Swamp of POX (One URL, One Method)</div>
+                  <p class="text-xs text-slate-500">Satu endpoint tunggal dengan satu method POST untuk seluruh operasi (contoh: SOAP / XML-RPC).</p>
+                </div>
+              </div>
+            </div>
+          `;
+
+        default:
+          const isMysql = activeCourseId === 'mysql';
+          return `
+            <div class="p-8 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-center space-y-4">
+              <div class="w-12 h-12 rounded-2xl ${isMysql ? 'bg-sky-500/10 text-sky-500' : 'bg-indigo-500/10 text-indigo-500'} flex items-center justify-center mx-auto">
+                <i data-lucide="${isMysql ? 'database' : 'globe'}" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Eksplorasi Praktik di ${isMysql ? 'SQL Interactive Lab' : 'RESTful API Playground'}</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                Terapkan teori dari bab ini secara langsung menggunakan lingkungan simulasi interaktif di browser.
+              </p>
+              <button onclick="${isMysql ? 'openSqlSandbox()' : 'openRestSandbox()'}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl ${isMysql ? 'bg-sky-600 hover:bg-sky-500' : 'bg-indigo-600 hover:bg-indigo-500'} text-white text-sm font-semibold transition">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Buka ${isMysql ? 'SQL Lab' : 'REST Playground'}</span>
+              </button>
+            </div>
+          `;
+      }
+    }
+
+    // Visual Simulation Interactive Logic
+    let txState = { committedStock: 100, tempStock: 100, inTx: false };
+
+    function initVisualHandlers(chap) {
+      if (chap.simType === 'char-varchar') updateCharSim();
+      if (chap.simType === 'venn-join') updateJoinVenn('INNER');
+      if (chap.simType === 'venn-set') updateSetSim('UNION');
+      if (chap.simType === 'tx-sim') renderTxState();
+    }
+
+    function updateCharSim() {
+      const inp = document.getElementById('char-sim-input');
+      const res = document.getElementById('char-sim-result');
+      if (!inp || !res) return;
+      const val = inp.value.slice(0, 10);
+      res.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="text-xs font-mono text-sky-400 font-semibold mb-1">CHAR(10)</div>
+          <div class="text-2xl font-bold text-white font-mono">10 Bytes</div>
+          <p class="text-xs text-slate-400 mt-1">Disimpan: <code class="text-amber-300">'${val.padEnd(10, '·')}'</code></p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="text-xs font-mono text-emerald-400 font-semibold mb-1">VARCHAR(10)</div>
+          <div class="text-2xl font-bold text-white font-mono">${val.length + 1} Bytes</div>
+          <p class="text-xs text-slate-400 mt-1">Disimpan: <code class="text-emerald-300">'${val}'</code> (${val.length}B + 1B length)</p>
+        </div>
+      `;
+    }
+
+    function updateJoinVenn(type) {
+      document.querySelectorAll('.join-type-btn').forEach(b => {
+        b.className = 'join-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      });
+      const active = document.getElementById(`btn-join-${type}`);
+      if (active) active.className = 'join-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white';
+
+      const cfgMap = {
+        INNER: { l: 'rgba(56,189,248,0.1)', r: 'rgba(129,140,248,0.1)', i: '#0ea5e9', title: 'INNER JOIN', desc: 'Hanya menampilkan baris yang berelasi di kedua tabel.' },
+        LEFT: { l: 'rgba(14,165,233,0.55)', r: 'rgba(129,140,248,0.1)', i: '#0284c7', title: 'LEFT JOIN', desc: 'Mengambil seluruh data tabel kiri; data kanan yang tidak cocok bernilai NULL.' },
+        RIGHT: { l: 'rgba(56,189,248,0.1)', r: 'rgba(99,102,241,0.55)', i: '#4f46e5', title: 'RIGHT JOIN', desc: 'Mengambil seluruh data tabel kanan; data kiri yang tidak cocok bernilai NULL.' },
+        CROSS: { l: 'rgba(236,72,153,0.45)', r: 'rgba(236,72,153,0.45)', i: '#db2777', title: 'CROSS JOIN', desc: 'Mengalikan setiap kombinasi baris tabel kiri dengan tabel kanan.' }
+      };
+      const c = cfgMap[type];
+      const svgBox = document.getElementById('venn-svg-container');
+      const descBox = document.getElementById('venn-desc-container');
+      if (!svgBox || !descBox) return;
+
+      svgBox.innerHTML = `
+        <svg viewBox="0 0 320 200" class="w-full max-w-[280px] h-auto">
+          <defs><clipPath id="clipL"><circle cx="120" cy="100" r="70"/></clipPath></defs>
+          <circle cx="120" cy="100" r="70" fill="${c.l}" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="200" cy="100" r="70" fill="${c.r}" stroke="#818cf8" stroke-width="2"/>
+          <g clip-path="url(#clipL)"><circle cx="200" cy="100" r="70" fill="${c.i}"/></g>
+          <text x="85" y="104" fill="#fff" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Tabel A</text>
+          <text x="235" y="104" fill="#fff" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Tabel B</text>
+        </svg>
+      `;
+      descBox.innerHTML = `<h4 class="font-bold text-slate-900 dark:text-white">${c.title}</h4><p class="text-sm text-slate-600 dark:text-slate-300">${c.desc}</p>`;
+    }
+
+    function updateSetSim(mode) {
+      document.querySelectorAll('.set-type-btn').forEach(b => {
+        b.className = 'set-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      });
+      const active = document.getElementById(`btn-set-${mode}`);
+      if (active) active.className = 'set-type-btn px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white';
+
+      const a = ['eko@gmail.com', 'budi@gmail.com', 'joko@gmail.com'];
+      const b = ['eko@gmail.com', 'andi@gmail.com'];
+      let res = [];
+      if (mode === 'UNION') res = Array.from(new Set([...a, ...b]));
+      if (mode === 'UNION ALL') res = [...a, ...b];
+      if (mode === 'INTERSECT') res = a.filter(x => b.includes(x));
+      if (mode === 'MINUS') res = a.filter(x => !b.includes(x));
+
+      const out = document.getElementById('set-sim-output');
+      if (out) {
+        out.innerHTML = `
+          <div class="text-xs font-mono text-slate-400 mb-2">customers: [${a.join(', ')}] &bull; guestbooks: [${b.join(', ')}]</div>
+          <div class="p-3 rounded-xl bg-slate-900 border border-sky-500/30 font-mono text-xs text-amber-300">Hasil (${res.length}): [ ${res.map(x => `'${x}'`).join(', ')} ]</div>
+        `;
+      }
+    }
+
+    function renderTxState() {
+      const box = document.getElementById('tx-db-state');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="flex justify-between p-2.5 rounded-xl bg-slate-900"><span>Stok Permanen (Disk):</span><span class="text-emerald-400 font-bold">${txState.committedStock} pcs</span></div>
+        <div class="flex justify-between p-2.5 rounded-xl bg-slate-900"><span>Stok Sesi Transaksi:</span><span class="text-amber-400 font-bold">${txState.tempStock} pcs</span></div>
+      `;
+    }
+
+    function txAction(act) {
+      const log = document.getElementById('tx-log');
+      if (act === 'START') {
+        txState.inTx = true;
+        txState.tempStock = txState.committedStock;
+        log.textContent = 'START TRANSACTION; (Sesi transaksi aktif)';
+      } else if (act === 'ORDER') {
+        if (!txState.inTx) { log.textContent = 'Klik START TRANSACTION terlebih dahulu.'; return; }
+        if (txState.tempStock >= 10) {
+          txState.tempStock -= 10;
+          log.textContent = 'UPDATE products SET quantity = quantity - 10; (Menunggu COMMIT / ROLLBACK)';
+        }
+      } else if (act === 'COMMIT') {
+        if (!txState.inTx) return;
+        txState.committedStock = txState.tempStock;
+        txState.inTx = false;
+        log.textContent = 'COMMIT; (Perubahan disimpan permanen ke disk)';
+      } else if (act === 'ROLLBACK') {
+        if (!txState.inTx) return;
+        txState.tempStock = txState.committedStock;
+        txState.inTx = false;
+        log.textContent = 'ROLLBACK; (Perubahan dibatalkan, stok kembali semula)';
+      }
+      renderTxState();
+    }
+
+    // =========================================================================
+    // 8. QUIZ RENDER & EVALUATION
+    // =========================================================================
+    function renderQuizPanel(chap) {
+      return `
+        <div class="space-y-6">
+          ${chap.quiz.map((item, qIdx) => `
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
+                <span class="text-sky-500 font-mono mr-2">Q${qIdx + 1}.</span>${item.q}
+              </div>
+              <div class="space-y-2.5">
+                ${item.options.map((opt, oIdx) => `
+                  <button onclick="evaluateQuiz('${chap.id}', ${qIdx}, ${oIdx})" id="qbtn-${chap.id}-${qIdx}-${oIdx}" class="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 bg-slate-50 dark:bg-slate-950/60 text-xs sm:text-sm text-slate-700 dark:text-slate-300 transition flex items-center gap-3">
+                    <span class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-800 font-mono text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + oIdx)}</span>
+                    <span>${opt}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div id="qfb-${chap.id}-${qIdx}" class="hidden p-4 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function evaluateQuiz(chapId, qIdx, chosenIdx) {
+      const chap = courses[activeCourseId].chapters.find(c => c.id === chapId);
+      const qItem = chap.quiz[qIdx];
+      const correct = chosenIdx === qItem.answer;
+
+      qItem.options.forEach((_, idx) => {
+        const btn = document.getElementById(`qbtn-${chapId}-${qIdx}-${idx}`);
+        btn.disabled = true;
+        if (idx === qItem.answer) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border border-emerald-500 bg-emerald-500/15 text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-3';
+        } else if (idx === chosenIdx && !correct) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border border-rose-500 bg-rose-500/15 text-xs sm:text-sm text-rose-700 dark:text-rose-300 flex items-center gap-3';
+        }
+      });
+
+      const fb = document.getElementById(`qfb-${chapId}-${qIdx}`);
+      fb.classList.remove('hidden');
+      fb.className = `p-4 rounded-xl text-xs sm:text-sm border ${
+        correct ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+      }`;
+      fb.innerHTML = `<strong>${correct ? 'Tepat Sekali!' : 'Kurang Tepat.'}</strong> ${qItem.explanation}`;
+    }
+
+    // =========================================================================
+    // 9. SQL INTERACTIVE LAB ENGINE (SELECT, INSERT, UPDATE, DELETE, JOIN)
+    // =========================================================================
+    const initialSqlDB = {
+      categories: [
+        { id: 'C0001', name: 'Makanan' },
+        { id: 'C0002', name: 'Minuman' },
+        { id: 'C0003', name: 'Lain-Lain' }
+      ],
+      products: [
+        { id: 'P0001', name: 'Mie Ayam Original', id_category: 'C0001', price: 15000, quantity: 100 },
+        { id: 'P0002', name: 'Mie Ayam Bakso Tahu', id_category: 'C0001', price: 20000, quantity: 85 },
+        { id: 'P0003', name: 'Mie Ayam Ceker', id_category: 'C0001', price: 20000, quantity: 60 },
+        { id: 'P0004', name: 'Mie Ayam Spesial', id_category: 'C0001', price: 25000, quantity: 40 },
+        { id: 'P0005', name: 'Es Teh Manis', id_category: 'C0002', price: 5000, quantity: 300 },
+        { id: 'P0006', name: 'Es Jeruk Peras', id_category: 'C0002', price: 8000, quantity: 150 }
+      ],
+      customers: [
+        { id: 1, email: 'eko@gmail.com', first_name: 'Eko', last_name: 'Khannedy' },
+        { id: 2, email: 'budi@gmail.com', first_name: 'Budi', last_name: 'Nugraha' }
+      ],
+      orders: [
+        { id: 1, id_customer: 1, total: 35000 },
+        { id: 2, id_customer: 2, total: 25000 }
+      ]
+    };
+    let liveSqlDB = JSON.parse(JSON.stringify(initialSqlDB));
+
+    function openSqlSandbox() {
+      const m = document.getElementById('sql-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      runSqlQuery();
+    }
+
+    function closeSqlSandbox() {
+      const m = document.getElementById('sql-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function resetSqlDatabase() {
+      liveSqlDB = JSON.parse(JSON.stringify(initialSqlDB));
+      setSqlQuery('SELECT * FROM products;');
+      showToast('Dataset SQL dikembalikan ke kondisi awal');
+    }
+
+    function setSqlQuery(q) {
+      document.getElementById('sql-input').value = q;
+      runSqlQuery();
+    }
+
+    function runSqlQuery() {
+      const raw = document.getElementById('sql-input').value.trim().replace(/;$/, '');
+      const statusEl = document.getElementById('sql-status');
+      const wrapperEl = document.getElementById('sql-table-wrapper');
+
+      try {
+        const clean = raw.replace(/\s+/g, ' ');
+        const upper = clean.toUpperCase();
+
+        // Handle INSERT INTO table (cols) VALUES (vals)
+        if (upper.startsWith('INSERT INTO ')) {
+          const m = clean.match(/^INSERT INTO\s+([a-zA-Z0-9_]+)\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/i);
+          if (!m) throw new Error('Format INSERT: INSERT INTO nama_tabel (col1, col2) VALUES (val1, val2)');
+          const tbl = m[1].toLowerCase();
+          if (!liveSqlDB[tbl]) throw new Error(`Tabel '${tbl}' tidak ditemukan.`);
+          const cols = m[2].split(',').map(c => c.trim());
+          const vals = m[3].split(',').map(v => {
+            const t = v.trim();
+            if (t.startsWith("'") && t.endsWith("'")) return t.slice(1, -1);
+            return isNaN(Number(t)) ? t : Number(t);
+          });
+          const newObj = {};
+          cols.forEach((c, i) => { newObj[c] = vals[i]; });
+          liveSqlDB[tbl].push(newObj);
+          statusEl.innerHTML = `<span class="text-emerald-400">Query OK, 1 row affected</span> &mdash; Berhasil menambahkan data ke tabel <strong>${tbl}</strong>.`;
+          renderSqlTable(liveSqlDB[tbl], wrapperEl);
+          return;
+        }
+
+        // Handle UPDATE table SET col = val WHERE cond
+        if (upper.startsWith('UPDATE ')) {
+          const m = clean.match(/^UPDATE\s+([a-zA-Z0-9_]+)\s+SET\s+([a-zA-Z0-9_]+)\s*=\s*([^\s]+)(?:\s+WHERE\s+([a-zA-Z0-9_]+)\s*=\s*([^\s]+))?/i);
+          if (!m) throw new Error('Format UPDATE: UPDATE nama_tabel SET kolom = nilai WHERE id = nilai');
+          const tbl = m[1].toLowerCase();
+          if (!liveSqlDB[tbl]) throw new Error(`Tabel '${tbl}' tidak ditemukan.`);
+          const setCol = m[2];
+          let setVal = m[3].replace(/^'|'$/g, '');
+          if (!isNaN(Number(setVal))) setVal = Number(setVal);
+
+          let affected = 0;
+          liveSqlDB[tbl].forEach(row => {
+            if (!m[4] || String(row[m[4]]) === m[5].replace(/^'|'$/g, '')) {
+              row[setCol] = setVal;
+              affected++;
+            }
+          });
+          statusEl.innerHTML = `<span class="text-emerald-400">Query OK, ${affected} row(s) affected</span>`;
+          renderSqlTable(liveSqlDB[tbl], wrapperEl);
+          return;
+        }
+
+        // Handle DELETE FROM table WHERE col = val
+        if (upper.startsWith('DELETE FROM ')) {
+          const m = clean.match(/^DELETE FROM\s+([a-zA-Z0-9_]+)(?:\s+WHERE\s+([a-zA-Z0-9_]+)\s*=\s*([^\s]+))?/i);
+          if (!m) throw new Error('Format DELETE: DELETE FROM nama_tabel WHERE id = nilai');
+          const tbl = m[1].toLowerCase();
+          if (!liveSqlDB[tbl]) throw new Error(`Tabel '${tbl}' tidak ditemukan.`);
+          const before = liveSqlDB[tbl].length;
+          if (m[2]) {
+            const target = m[3].replace(/^'|'$/g, '');
+            liveSqlDB[tbl] = liveSqlDB[tbl].filter(r => String(r[m[2]]) !== target);
+          } else {
+            liveSqlDB[tbl] = [];
+          }
+          const deleted = before - liveSqlDB[tbl].length;
+          statusEl.innerHTML = `<span class="text-emerald-400">Query OK, ${deleted} row(s) deleted</span>`;
+          renderSqlTable(liveSqlDB[tbl], wrapperEl);
+          return;
+        }
+
+        // Handle SELECT
+        if (!upper.startsWith('SELECT ')) {
+          throw new Error('Gunakan perintah SELECT, INSERT INTO, UPDATE, atau DELETE FROM.');
+        }
+
+        const fromMatch = clean.match(/\bFROM\s+([a-zA-Z0-9_]+)(?:\s+(?:AS\s+)?([a-zA-Z0-9_]+))?/i);
+        if (!fromMatch) throw new Error('Klausa FROM tidak ditemukan.');
+        const baseTbl = fromMatch[1].toLowerCase();
+        if (!liveSqlDB[baseTbl]) throw new Error(`Tabel '${baseTbl}' tidak ditemukan.`);
+
+        let rows = JSON.parse(JSON.stringify(liveSqlDB[baseTbl]));
+
+        // JOIN support
+        const joinMatch = clean.match(/\b(INNER\s+JOIN|LEFT\s+JOIN|JOIN)\s+([a-zA-Z0-9_]+)(?:\s+(?:AS\s+)?([a-zA-Z0-9_]+))?\s+ON\s+\(?([a-zA-Z0-9_.]+)\s*=\s*([a-zA-Z0-9_.]+)\)?/i);
+        if (joinMatch) {
+          const jType = joinMatch[1].toUpperCase();
+          const jTbl = joinMatch[2].toLowerCase();
+          const jAlias = (joinMatch[3] || jTbl).toLowerCase();
+          if (!liveSqlDB[jTbl]) throw new Error(`Tabel join '${jTbl}' tidak ditemukan.`);
+          const rightRows = liveSqlDB[jTbl];
+          const joined = [];
+          rows.forEach(l => {
+            let matched = false;
+            rightRows.forEach(r => {
+              if ((l.id_category && l.id_category === r.id) || (l.id_customer && l.id_customer === r.id)) {
+                matched = true;
+                const merged = { ...l };
+                Object.keys(r).forEach(k => {
+                  merged[`${jAlias}.${k}`] = r[k];
+                  if (merged[k] === undefined) merged[k] = r[k];
+                });
+                joined.push(merged);
+              }
+            });
+            if (!matched && jType.includes('LEFT')) joined.push({ ...l });
+          });
+          rows = joined;
+        }
+
+        // WHERE support
+        const whereMatch = clean.match(/\bWHERE\s+(.+?)(?=\bGROUP BY\b|\bORDER BY\b|\bLIMIT\b|$)/i);
+        if (whereMatch) {
+          const parts = whereMatch[1].split(/\s+AND\s+/i);
+          rows = rows.filter(r => parts.every(p => {
+            const m = p.trim().match(/^([a-zA-Z0-9_.]+)\s*(=|!=|<>|>=|<=|>|<|LIKE)\s*(.+)$/i);
+            if (!m) return true;
+            const col = m[1].includes('.') ? m[1].split('.')[1] : m[1];
+            const op = m[2].toUpperCase();
+            const val = m[3].trim().replace(/^'|'$/g, '');
+            if (op === 'LIKE') return new RegExp('^' + val.replace(/%/g, '.*') + '$', 'i').test(String(r[col] || ''));
+            const num = Number(val);
+            const target = !isNaN(num) ? num : val;
+            if (op === '=') return r[col] == target;
+            if (op === '!=' || op === '<>') return r[col] != target;
+            if (op === '>') return r[col] > target;
+            if (op === '>=') return r[col] >= target;
+            if (op === '<') return r[col] < target;
+            if (op === '<=') return r[col] <= target;
+            return true;
+          }));
+        }
+
+        // GROUP BY support
+        const groupMatch = clean.match(/\bGROUP BY\s+([a-zA-Z0-9_.]+)/i);
+        if (groupMatch) {
+          const gCol = groupMatch[1].includes('.') ? groupMatch[1].split('.')[1] : groupMatch[1];
+          const grp = {};
+          rows.forEach(r => {
+            const k = r[gCol] || 'NULL';
+            if (!grp[k]) grp[k] = [];
+            grp[k].push(r);
+          });
+          rows = Object.keys(grp).map(k => ({
+            [gCol]: k,
+            total_baris: grp[k].length,
+            rata_harga: Math.round(grp[k].reduce((s, x) => s + (Number(x.price) || 0), 0) / grp[k].length)
+          }));
+        }
+
+        // ORDER BY
+        const orderMatch = clean.match(/\bORDER BY\s+([a-zA-Z0-9_.]+)(?:\s+(ASC|DESC))?/i);
+        if (orderMatch) {
+          const col = orderMatch[1].includes('.') ? orderMatch[1].split('.')[1] : orderMatch[1];
+          const dir = (orderMatch[2] || 'ASC').toUpperCase();
+          rows.sort((a, b) => (a[col] < b[col] ? (dir === 'ASC' ? -1 : 1) : a[col] > b[col] ? (dir === 'ASC' ? 1 : -1) : 0));
+        }
+
+        // LIMIT
+        const limitMatch = clean.match(/\bLIMIT\s+(\d+)(?:\s*,\s*(\d+))?/i);
+        if (limitMatch) {
+          if (limitMatch[2] !== undefined) rows = rows.slice(Number(limitMatch[1]), Number(limitMatch[1]) + Number(limitMatch[2]));
+          else rows = rows.slice(0, Number(limitMatch[1]));
+        }
+
+        // Projection
+        const selPart = clean.match(/^SELECT\s+(.+?)\s+FROM\b/i)[1].trim();
+        if (selPart !== '*' && !groupMatch) {
+          const defs = selPart.split(',').map(c => c.trim());
+          rows = rows.map(r => {
+            const out = {};
+            defs.forEach(d => {
+              const am = d.match(/^(.+?)\s+AS\s+['"]?([^'"]+)['"]?$/i);
+              const expr = am ? am[1].trim() : d;
+              const label = am ? am[2].trim() : (expr.includes('.') ? expr.split('.')[1] : expr);
+              const key = r[expr] !== undefined ? expr : (expr.includes('.') ? expr.split('.')[1] : expr);
+              out[label] = r[key] !== undefined ? r[key] : null;
+            });
+            return out;
+          });
+        }
+
+        statusEl.innerHTML = `<span class="text-emerald-400">Query OK</span> &mdash; Menampilkan <strong>${rows.length}</strong> baris hasil`;
+        renderSqlTable(rows, wrapperEl);
+      } catch (err) {
+        statusEl.innerHTML = `<span class="text-rose-400">ERROR 1064:</span> ${err.message}`;
+        wrapperEl.innerHTML = '';
+      }
+    }
+
+    function renderSqlTable(rows, container) {
+      if (!rows || rows.length === 0) {
+        container.innerHTML = `<div class="p-3 text-xs font-mono text-slate-400">Empty set (0.00 sec)</div>`;
+        return;
+      }
+      const headers = Object.keys(rows[0]).filter(k => !k.includes('.'));
+      container.innerHTML = `
+        <table class="w-full text-left text-xs font-mono border-collapse">
+          <thead>
+            <tr class="border-b border-slate-700 text-sky-400 bg-slate-900">
+              ${headers.map(h => `<th class="py-2 px-3">${h}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 text-slate-200">
+            ${rows.map(r => `
+              <tr class="hover:bg-slate-900/60">
+                ${headers.map(h => `<td class="py-2 px-3">${r[h] === null ? '<span class="text-slate-500 italic">NULL</span>' : r[h]}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // =========================================================================
+    // 10. RESTFUL API CLIENT PLAYGROUND ENGINE
+    // =========================================================================
+    let restProducts = [
+      { id: 'P0001', name: 'Mie Ayam Original', price: 15000, etag: '"etag-p0001-v1"' },
+      { id: 'P0002', name: 'Mie Ayam Bakso Tahu', price: 20000, etag: '"etag-p0002-v1"' }
+    ];
+
+    function openRestSandbox() {
+      const m = document.getElementById('rest-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      sendRestRequest();
+    }
+
+    function closeRestSandbox() {
+      const m = document.getElementById('rest-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function loadRestPreset(method, url, apiKey, body) {
+      document.getElementById('rest-method').value = method;
+      document.getElementById('rest-url').value = url;
+      document.getElementById('rest-header-apikey').value = apiKey;
+      document.getElementById('rest-header-etag').value = '';
+      document.getElementById('rest-body').value = body;
+      sendRestRequest();
+    }
+
+    function sendRestRequest() {
+      const method = document.getElementById('rest-method').value;
+      const url = document.getElementById('rest-url').value.trim();
+      const apiKey = document.getElementById('rest-header-apikey').value.trim();
+      const ifNoneMatch = document.getElementById('rest-header-etag').value.trim();
+      const bodyStr = document.getElementById('rest-body').value.trim();
+
+      const statusBadge = document.getElementById('rest-status-badge');
+      const headersOut = document.getElementById('rest-response-headers');
+      const bodyOut = document.getElementById('rest-response-body');
+
+      const setResponse = (statusCode, statusText, extraHeaders, payloadObj) => {
+        const isOk = statusCode >= 200 && statusCode < 400;
+        statusBadge.textContent = `${statusCode} ${statusText}`;
+        statusBadge.className = `px-2.5 py-0.5 rounded-md font-semibold ${
+          isOk ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'
+        }`;
+        headersOut.innerHTML = Object.entries({
+          'Content-Type': 'application/json',
+          'X-Powered-By': 'noteduca-rest-engine',
+          ...extraHeaders
+        }).map(([k, v]) => `<div><span class="text-sky-400">${k}:</span> ${v}</div>`).join('');
+
+        if (payloadObj === null) {
+          bodyOut.innerHTML = '<span class="text-slate-500 italic">// Empty Response Body (304 Not Modified)</span>';
+        } else {
+          bodyOut.innerHTML = highlightCode(JSON.stringify(payloadObj, null, 2));
+        }
+      };
+
+      // Protected Route Check (/v1/carts)
+      if (url.startsWith('/v1/carts') && apiKey !== 'noteduca-secret-key') {
+        setResponse(401, 'Unauthorized', {}, {
+          took: 12,
+          status: 'Unauthorized',
+          data: null,
+          errors: { authorization: 'Header API-Key tidak valid. Gunakan: noteduca-secret-key' }
+        });
+        return;
+      }
+
+      // Route: GET /v1/carts
+      if (method === 'GET' && url === '/v1/carts') {
+        setResponse(200, 'OK', {}, {
+          took: 24,
+          status: 'OK',
+          data: {
+            cart_id: 'CART-881',
+            items: [{ product_id: 'P0001', name: 'Mie Ayam Original', qty: 2, subtotal: 30000 }],
+            _links: {
+              self: '/v1/carts',
+              checkout: '/v1/orders'
+            }
+          },
+          errors: null
+        });
+        return;
+      }
+
+      // Route: GET /v1/accounts/931313148 (HATEOAS Demo)
+      if (method === 'GET' && url === '/v1/accounts/931313148') {
+        setResponse(200, 'OK', {}, {
+          took: 18,
+          status: 'OK',
+          data: {
+            account: '931313148',
+            balance: 1000000000,
+            _links: {
+              self: '/v1/accounts/931313148',
+              deposit: '/v1/accounts/931313148/deposit',
+              withdraw: '/v1/accounts/931313148/withdraw',
+              transfer: '/v1/accounts/931313148/transfer',
+              close: '/v1/accounts/931313148/close'
+            }
+          },
+          errors: null
+        });
+        return;
+      }
+
+      // Route: GET /v1/products
+      if (method === 'GET' && url === '/v1/products') {
+        setResponse(200, 'OK', {}, {
+          took: 31,
+          status: 'OK',
+          data: restProducts.map(p => ({
+            id: p.id,
+            name: p.name,
+            price: p.price,
+            _links: { self: `/v1/products/${p.id}` }
+          })),
+          errors: null
+        });
+        return;
+      }
+
+      // Route: GET /v1/products/{id} with ETag Caching
+      const prodMatch = url.match(/^\/v1\/products\/([a-zA-Z0-9_-]+)$/);
+      if (method === 'GET' && prodMatch) {
+        const prod = restProducts.find(p => p.id === prodMatch[1]);
+        if (!prod) {
+          setResponse(404, 'Not Found', {}, {
+            took: 9,
+            status: 'NotFound',
+            data: null,
+            errors: { id: `Product ${prodMatch[1]} tidak ditemukan` }
+          });
+          return;
+        }
+        if (ifNoneMatch === prod.etag) {
+          setResponse(304, 'Not Modified', { ETag: prod.etag }, null);
+          return;
+        }
+        setResponse(200, 'OK', { ETag: prod.etag, 'Cache-Control': 'max-age=60' }, {
+          took: 15,
+          status: 'OK',
+          data: {
+            id: prod.id,
+            name: prod.name,
+            price: prod.price,
+            _links: {
+              self: `/v1/products/${prod.id}`,
+              collection: '/v1/products'
+            }
+          },
+          errors: null
+        });
+        return;
+      }
+
+      // Route: POST /v1/products (Idempotent client ID check)
+      if (method === 'POST' && url === '/v1/products') {
+        try {
+          const parsed = JSON.parse(bodyStr || '{}');
+          if (!parsed.name || !parsed.price) {
+            setResponse(400, 'Bad Request', {}, {
+              took: 14,
+              status: 'ValidationError',
+              data: null,
+              errors: { name: 'is required', price: 'must be positive number' }
+            });
+            return;
+          }
+          const newId = parsed.id || `P00${restProducts.length + 1}`;
+          const existing = restProducts.find(p => p.id === newId);
+          if (existing) {
+            setResponse(200, 'OK (Idempotent Hit)', { ETag: existing.etag }, {
+              took: 11,
+              status: 'OK',
+              data: existing,
+              errors: null
+            });
+            return;
+          }
+          const created = { id: newId, name: parsed.name, price: Number(parsed.price), etag: `"etag-${newId.toLowerCase()}-v1"` };
+          restProducts.push(created);
+          setResponse(201, 'Created', { Location: `/v1/products/${created.id}`, ETag: created.etag }, {
+            took: 28,
+            status: 'Created',
+            data: created,
+            errors: null
+          });
+        } catch (e) {
+          setResponse(400, 'Bad Request', {}, {
+            took: 5,
+            status: 'InvalidJSON',
+            data: null,
+            errors: { body: 'Format JSON tidak valid' }
+          });
+        }
+        return;
+      }
+
+      // Route: DELETE /v1/products/{id}
+      if (method === 'DELETE' && prodMatch) {
+        const idx = restProducts.findIndex(p => p.id === prodMatch[1]);
+        if (idx === -1) {
+          setResponse(404, 'Not Found', {}, {
+            took: 8,
+            status: 'NotFound',
+            data: null,
+            errors: { id: 'Resource sudah terhapus atau tidak ditemukan (Idempotent DELETE)' }
+          });
+          return;
+        }
+        restProducts.splice(idx, 1);
+        setResponse(200, 'OK', {}, {
+          took: 19,
+          status: 'OK',
+          data: { deleted_id: prodMatch[1] },
+          errors: null
+        });
+        return;
+      }
+
+      // Default 404 Route
+      setResponse(404, 'Not Found', {}, {
+        took: 7,
+        status: 'EndpointNotFound',
+        data: null,
+        errors: { endpoint: `Route ${method} ${url} tidak terdaftar pada simulasi.` }
+      });
+    }
+
+    // =========================================================================
+    // 11. UTILITIES, DRAWER & EVENT LISTENERS
+    // =========================================================================
+    function copyCodeBlock(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const temp = document.createElement('textarea');
+      temp.value = el.innerText;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Kode berhasil disalin ke clipboard');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2200);
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    });
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+    backdrop.addEventListener('click', closeMobileSidebar);
+
+    document.getElementById('global-search').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderChrome();
+      lucide.createIcons();
+    });
+    document.getElementById('mobile-search').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderChrome();
+      lucide.createIcons();
+    });
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('global-search').focus();
+      }
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    function renderApp() {
+      renderChrome();
+      renderMainViewport();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
